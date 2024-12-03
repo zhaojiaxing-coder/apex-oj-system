@@ -1,6 +1,20 @@
 server:
-  port: 9201
+  port: 9201  # 服务端口号
 
 spring:
   application:
     name: oj-system  # 应用名称
+
+  datasource:
+    url: jdbc:mysql://localhost:3307/bitoj_dev?useUnicode=true&characterEncoding=utf8&useSSL=true&serverTimezone=GMT%2B8
+    username: ojtest
+    password: 123456
+    hikari:
+      minimum-idle: 5               # 最小空闲连接数
+      maximum-pool-size: 20         # 最大连接数
+      idle-timeout: 30000           # 空闲连接存活时间（毫秒）
+      connection-timeout: 30000     # 连接超时时间（毫秒）
+      # connection-test-query: SELECT 1
+      # 如果驱动支持 JDBC4.0，建议不设置，会自动调用 Connection.isValid() 检查连接活性，效率更高。
+      # keepalive-time: <不设置>
+      # 默认不启用，若需要定期检查连接活性，可指定检查间隔时间。
