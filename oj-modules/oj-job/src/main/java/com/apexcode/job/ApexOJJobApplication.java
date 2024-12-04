@@ -7,6 +7,5 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class ApexOJJobApplication {
     public static void main(String[] args) {
         SpringApplication.run(ApexOJJobApplication.class,args);
-
     }
 }
