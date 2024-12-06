@@ -32,8 +32,8 @@
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
     </properties>
 
-    <!-- 项目依赖 -->
     <dependencies>
+
         <!-- bootstrap启动器 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
