@@ -2,7 +2,6 @@ package com.apexcode.system.domain;
 
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import lombok.Data;
 
 import java.time.LocalDateTime;
