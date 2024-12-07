@@ -31,8 +31,7 @@
         <spring-cloud.version>2022.0.0</spring-cloud.version>
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
 
-<!--        druid-->
-        <druid-starter3.version>1.2.20</druid-starter3.version>
+
     </properties>
 
     <dependencies>
@@ -80,12 +79,6 @@
             </dependency>
 
 
-            <!-- https://mvnrepository.com/artifact/com.alibaba/druid-spring-boot-3-starter -->
-            <dependency>
-                <groupId>com.alibaba</groupId>
-                <artifactId>druid-spring-boot-3-starter</artifactId>
-                <version>${druid-starter3.version}</version>
-            </dependency>
 
 
         </dependencies>
