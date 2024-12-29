@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 
 @TableName("tb_sys_user")
 @Data
-
 public class sysUser  {
     private Long userId;
     private String userAccount;
