@@ -1,5 +1,5 @@
 server:
-  port: 9201  # 服务端口号
+  port: 19201  # 服务端口号
 
 spring:
   application:
