@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 @Data
 @TableName("tb_sys_user")
-public class sysUser extends BaseEntity {
+public class SysUser extends BaseEntity {
     @TableId(type = IdType.ASSIGN_ID)
     private Long userId; // 不再使用 auto-increment
 
