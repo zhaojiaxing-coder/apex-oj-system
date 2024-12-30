@@ -1,6 +1,6 @@
 package com.apexcode.system.controller;
 
-import com.apexcode.common.core.domain.Result;
+import com.apexcode.common.core.domain.R;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.domain.sysuser.vo.SysUserVO;
@@ -28,7 +28,7 @@ public class SysUserController {
     @ApiResponse(responseCode = "2000", description = "服务繁忙请稍后重试")
     @ApiResponse(responseCode = "3102", description = "用户不存在")
     @ApiResponse(responseCode = "3103", description = "用户名或密码错误")
-    public Result<Void>  login(@RequestBody LoginDTO loginDTO){
+    public R<Void> login(@RequestBody LoginDTO loginDTO){
         return sysUserService.login(loginDTO);
     }
 
@@ -38,7 +38,7 @@ public class SysUserController {
     @ApiResponse(responseCode = "1000", description = "操作成功")
     @ApiResponse(responseCode = "2000", description = "服务繁忙请稍后重试")
     @ApiResponse(responseCode = "3101", description = "用户已存在")
-    public Result<Void> add(@RequestBody SysUserSaveDTO sysUserSaveDTO) {
+    public R<Void> add(@RequestBody SysUserSaveDTO sysUserSaveDTO) {
         return null;
     }
 
@@ -50,7 +50,7 @@ public class SysUserController {
     @ApiResponse(responseCode = "1000", description = "成功删除用户")
     @ApiResponse(responseCode = "2000", description = "服务繁忙请稍后重试")
     @ApiResponse(responseCode = "3101", description = "用户不存在")
-    public Result<Void> delete(@PathVariable Long userId) {
+    public R<Void> delete(@PathVariable Long userId) {
         return null;
     }
 
@@ -63,7 +63,7 @@ public class SysUserController {
     @ApiResponse(responseCode = "1000", description = "成功获取用户信息")
     @ApiResponse(responseCode = "2000", description = "服务繁忙请稍后重试")
     @ApiResponse(responseCode = "3101", description = "用户不存在")
-    public Result<SysUserVO> detail(@RequestParam(required = true) Long userId, @RequestParam(required = false) String sex) {
+    public R<SysUserVO> detail(@RequestParam(required = true) Long userId, @RequestParam(required = false) String sex) {
         return null;
     }
 }
