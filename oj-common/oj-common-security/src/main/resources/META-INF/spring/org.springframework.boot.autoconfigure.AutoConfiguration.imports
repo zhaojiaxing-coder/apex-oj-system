@@ -1,1 +1,1 @@
-com.apexcode.common.swagger.SwaggerConfig
+com.apexcode.common.security.handler.GlobalExceptionHandler

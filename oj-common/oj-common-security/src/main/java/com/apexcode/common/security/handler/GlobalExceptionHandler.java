@@ -1,4 +1,4 @@
-package com.apexcode.security;
+package com.apexcode.common.security.handler;
 
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.enums.ResultCode;

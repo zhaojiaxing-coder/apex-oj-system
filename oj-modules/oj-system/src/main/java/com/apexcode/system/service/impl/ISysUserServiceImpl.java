@@ -20,6 +20,7 @@ public class ISysUserServiceImpl implements ISysUserService {
 
     @Override
     public R<Void> login(LoginDTO loginDTO) {
+        int a = 100/0;
         // 通过账号去数据库中查询对应的用户信息
         LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
         // select password from tb_sys_user where user_account = #{userAccount}
