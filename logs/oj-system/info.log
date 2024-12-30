@@ -1,0 +1,81 @@
+12:14:37.009 [main] INFO  c.a.s.ApexOJSystemApplication - [logStartupProfileInfo,630] - No active profile set, falling back to 1 default profile: "default"
+12:14:37.619 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=5cac97e6-9086-381c-95de-4fb8809be2d5
+12:14:37.850 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [initialize,108] - Tomcat initialized with port(s): 19201 (http)
+12:14:37.864 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Initializing ProtocolHandler ["http-nio-19201"]
+12:14:37.866 [main] INFO  o.a.c.c.StandardService - [log,173] - Starting service [Tomcat]
+12:14:37.866 [main] INFO  o.a.c.c.StandardEngine - [log,173] - Starting Servlet engine: [Apache Tomcat/10.1.4]
+12:14:37.957 [main] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring embedded WebApplicationContext
+12:14:37.958 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - [prepareWebApplicationContext,291] - Root WebApplicationContext: initialization completed in 929 ms
+12:14:38.768 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Starting ProtocolHandler ["http-nio-19201"]
+12:14:38.785 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [start,220] - Tomcat started on port(s): 19201 (http) with context path ''
+12:14:38.944 [main] INFO  c.a.s.ApexOJSystemApplication - [logStarted,57] - Started ApexOJSystemApplication in 2.926 seconds (process running for 3.597)
+12:18:47.776 [main] INFO  c.a.s.ApexOJSystemApplication - [logStartupProfileInfo,630] - No active profile set, falling back to 1 default profile: "default"
+12:18:48.269 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=5cac97e6-9086-381c-95de-4fb8809be2d5
+12:18:48.472 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [initialize,108] - Tomcat initialized with port(s): 19201 (http)
+12:18:48.478 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Initializing ProtocolHandler ["http-nio-19201"]
+12:18:48.479 [main] INFO  o.a.c.c.StandardService - [log,173] - Starting service [Tomcat]
+12:18:48.480 [main] INFO  o.a.c.c.StandardEngine - [log,173] - Starting Servlet engine: [Apache Tomcat/10.1.4]
+12:18:48.551 [main] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring embedded WebApplicationContext
+12:18:48.552 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - [prepareWebApplicationContext,291] - Root WebApplicationContext: initialization completed in 755 ms
+12:18:49.319 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Starting ProtocolHandler ["http-nio-19201"]
+12:18:49.336 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [start,220] - Tomcat started on port(s): 19201 (http) with context path ''
+12:18:49.491 [main] INFO  c.a.s.ApexOJSystemApplication - [logStarted,57] - Started ApexOJSystemApplication in 2.576 seconds (process running for 3.134)
+12:20:49.079 [main] INFO  c.a.s.ApexOJSystemApplication - [logStartupProfileInfo,630] - No active profile set, falling back to 1 default profile: "default"
+12:20:49.596 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=5cac97e6-9086-381c-95de-4fb8809be2d5
+12:20:49.799 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [initialize,108] - Tomcat initialized with port(s): 19201 (http)
+12:20:49.807 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Initializing ProtocolHandler ["http-nio-19201"]
+12:20:49.808 [main] INFO  o.a.c.c.StandardService - [log,173] - Starting service [Tomcat]
+12:20:49.808 [main] INFO  o.a.c.c.StandardEngine - [log,173] - Starting Servlet engine: [Apache Tomcat/10.1.4]
+12:20:49.893 [main] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring embedded WebApplicationContext
+12:20:49.894 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - [prepareWebApplicationContext,291] - Root WebApplicationContext: initialization completed in 797 ms
+12:20:50.655 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Starting ProtocolHandler ["http-nio-19201"]
+12:20:50.670 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [start,220] - Tomcat started on port(s): 19201 (http) with context path ''
+12:20:50.816 [main] INFO  c.a.s.ApexOJSystemApplication - [logStarted,57] - Started ApexOJSystemApplication in 2.575 seconds (process running for 3.127)
+12:21:53.581 [main] INFO  c.a.s.ApexOJSystemApplication - [logStartupProfileInfo,630] - No active profile set, falling back to 1 default profile: "default"
+12:21:54.045 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=5cac97e6-9086-381c-95de-4fb8809be2d5
+12:21:54.228 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [initialize,108] - Tomcat initialized with port(s): 19201 (http)
+12:21:54.236 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Initializing ProtocolHandler ["http-nio-19201"]
+12:21:54.236 [main] INFO  o.a.c.c.StandardService - [log,173] - Starting service [Tomcat]
+12:21:54.237 [main] INFO  o.a.c.c.StandardEngine - [log,173] - Starting Servlet engine: [Apache Tomcat/10.1.4]
+12:21:54.310 [main] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring embedded WebApplicationContext
+12:21:54.310 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - [prepareWebApplicationContext,291] - Root WebApplicationContext: initialization completed in 713 ms
+12:21:55.047 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Starting ProtocolHandler ["http-nio-19201"]
+12:21:55.063 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [start,220] - Tomcat started on port(s): 19201 (http) with context path ''
+12:21:55.207 [main] INFO  c.a.s.ApexOJSystemApplication - [logStarted,57] - Started ApexOJSystemApplication in 2.472 seconds (process running for 3.029)
+12:25:03.267 [main] INFO  c.a.s.ApexOJSystemApplication - [logStartupProfileInfo,630] - No active profile set, falling back to 1 default profile: "default"
+12:25:03.763 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=5cac97e6-9086-381c-95de-4fb8809be2d5
+12:25:03.996 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [initialize,108] - Tomcat initialized with port(s): 19201 (http)
+12:25:04.005 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Initializing ProtocolHandler ["http-nio-19201"]
+12:25:04.005 [main] INFO  o.a.c.c.StandardService - [log,173] - Starting service [Tomcat]
+12:25:04.007 [main] INFO  o.a.c.c.StandardEngine - [log,173] - Starting Servlet engine: [Apache Tomcat/10.1.4]
+12:25:04.097 [main] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring embedded WebApplicationContext
+12:25:04.098 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - [prepareWebApplicationContext,291] - Root WebApplicationContext: initialization completed in 815 ms
+12:25:04.919 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Starting ProtocolHandler ["http-nio-19201"]
+12:25:04.937 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [start,220] - Tomcat started on port(s): 19201 (http) with context path ''
+12:25:05.082 [main] INFO  c.a.s.ApexOJSystemApplication - [logStarted,57] - Started ApexOJSystemApplication in 2.682 seconds (process running for 3.285)
+12:25:34.967 [main] INFO  c.a.s.ApexOJSystemApplication - [logStartupProfileInfo,630] - No active profile set, falling back to 1 default profile: "default"
+12:25:35.477 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=5cac97e6-9086-381c-95de-4fb8809be2d5
+12:25:35.671 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [initialize,108] - Tomcat initialized with port(s): 19201 (http)
+12:25:35.678 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Initializing ProtocolHandler ["http-nio-19201"]
+12:25:35.680 [main] INFO  o.a.c.c.StandardService - [log,173] - Starting service [Tomcat]
+12:25:35.681 [main] INFO  o.a.c.c.StandardEngine - [log,173] - Starting Servlet engine: [Apache Tomcat/10.1.4]
+12:25:35.769 [main] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring embedded WebApplicationContext
+12:25:35.770 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - [prepareWebApplicationContext,291] - Root WebApplicationContext: initialization completed in 786 ms
+12:25:36.536 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Starting ProtocolHandler ["http-nio-19201"]
+12:25:36.556 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [start,220] - Tomcat started on port(s): 19201 (http) with context path ''
+12:25:36.701 [main] INFO  c.a.s.ApexOJSystemApplication - [logStarted,57] - Started ApexOJSystemApplication in 2.647 seconds (process running for 3.338)
+12:27:32.965 [main] INFO  c.a.s.ApexOJSystemApplication - [logStartupProfileInfo,630] - No active profile set, falling back to 1 default profile: "default"
+12:27:33.487 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=5cac97e6-9086-381c-95de-4fb8809be2d5
+12:27:33.708 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [initialize,108] - Tomcat initialized with port(s): 19201 (http)
+12:27:33.719 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Initializing ProtocolHandler ["http-nio-19201"]
+12:27:33.719 [main] INFO  o.a.c.c.StandardService - [log,173] - Starting service [Tomcat]
+12:27:33.720 [main] INFO  o.a.c.c.StandardEngine - [log,173] - Starting Servlet engine: [Apache Tomcat/10.1.4]
+12:27:33.796 [main] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring embedded WebApplicationContext
+12:27:33.796 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - [prepareWebApplicationContext,291] - Root WebApplicationContext: initialization completed in 812 ms
+12:27:34.566 [main] INFO  o.a.c.h.Http11NioProtocol - [log,173] - Starting ProtocolHandler ["http-nio-19201"]
+12:27:34.583 [main] INFO  o.s.b.w.e.t.TomcatWebServer - [start,220] - Tomcat started on port(s): 19201 (http) with context path ''
+12:27:34.744 [main] INFO  c.a.s.ApexOJSystemApplication - [logStarted,57] - Started ApexOJSystemApplication in 2.679 seconds (process running for 3.319)
+12:29:50.681 [http-nio-19201-exec-1] INFO  o.a.c.c.C.[.[.[/] - [log,173] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+12:29:50.681 [http-nio-19201-exec-1] INFO  o.s.w.s.DispatcherServlet - [initServletBean,532] - Initializing Servlet 'dispatcherServlet'
+12:29:50.682 [http-nio-19201-exec-1] INFO  o.s.w.s.DispatcherServlet - [initServletBean,554] - Completed initialization in 0 ms
+12:29:50.702 [http-nio-19201-exec-1] INFO  c.a.s.t.TestController - [log,27] - info

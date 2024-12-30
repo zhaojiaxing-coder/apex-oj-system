@@ -1,6 +1,7 @@
 package com.apexcode.system.test;
 
 import com.apexcode.system.test.service.ITestService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/test")
+@Slf4j
 public class TestController {
 
     @Autowired
@@ -18,5 +20,12 @@ public class TestController {
     @GetMapping("/list")
     public List<?> list(){
         return testService.list();
+    }
+
+    @GetMapping("/log")
+    public String log(){
+        log.info("info");
+        log.error("错误");
+        return "日志测试";
     }
 }
