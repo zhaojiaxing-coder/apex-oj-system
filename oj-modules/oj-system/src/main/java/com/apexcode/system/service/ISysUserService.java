@@ -4,6 +4,5 @@ import com.apexcode.common.core.domain.R;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 
 public interface ISysUserService {
-    R<Void> login(LoginDTO loginDTO);
-
+    R<String> login(LoginDTO loginDTO);
 }

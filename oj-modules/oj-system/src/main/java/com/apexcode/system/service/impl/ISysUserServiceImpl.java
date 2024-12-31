@@ -3,6 +3,8 @@ package com.apexcode.system.service.impl;
 import com.apexcode.common.core.domain.R;
 
 import com.apexcode.common.core.enums.ResultCode;
+import com.apexcode.common.redis.service.RedisService;
+import com.apexcode.common.security.utils.JwtUtils;
 import com.apexcode.system.domain.SysUser;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.mapper.SysUserMapper;
@@ -10,16 +12,27 @@ import com.apexcode.system.service.ISysUserService;
 import com.apexcode.system.utils.BCryptUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Service
+@RefreshScope
 public class ISysUserServiceImpl implements ISysUserService {
+    @Value("${jwt.secret}")
+    private String secret;
 
     @Autowired
     private SysUserMapper sysUserMapper;
 
+    @Autowired
+    private RedisService redisService;
+
     @Override
-    public R<Void> login(LoginDTO loginDTO) {
+    public R<String> login(LoginDTO loginDTO) {
         int a = 100/0;
         // 通过账号去数据库中查询对应的用户信息
         LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
@@ -35,7 +48,10 @@ public class ISysUserServiceImpl implements ISysUserService {
         }
 
         if (BCryptUtils.matchesPassword(loginDTO.getPassword(),sysUser.getPassword())) {
-            return R.ok();
+            Map<String,Object> claims = new HashMap<>();
+            claims.put("userId",sysUser.getUserId());
+            String token = JwtUtils.createToken(claims,secret);
+            return R.o k(token);
         }
 
         return R.fail(ResultCode.FAILED_LOGIN);

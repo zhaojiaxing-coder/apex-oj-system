@@ -1,10 +1,15 @@
 package com.apexcode.system.controller;
 
 import com.apexcode.common.core.domain.R;
+import com.apexcode.common.core.enums.ResultCode;
+import com.apexcode.system.domain.SysUser;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.domain.sysuser.vo.SysUserVO;
+import com.apexcode.system.mapper.SysUserMapper;
 import com.apexcode.system.service.ISysUserService;
+import com.apexcode.system.utils.BCryptUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -12,6 +17,7 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,14 +28,29 @@ public class SysUserController {
     @Autowired
     private ISysUserService sysUserService;
 
+
+    @Autowired
+    private SysUserMapper sysUserMapper;
+
     @PostMapping("/login")
     @Operation(summary = "管理员登录", description = "根据账号密码进行管理员登录")
     @ApiResponse(responseCode = "1000", description = "操作成功")
     @ApiResponse(responseCode = "2000", description = "服务繁忙请稍后重试")
     @ApiResponse(responseCode = "3102", description = "用户不存在")
     @ApiResponse(responseCode = "3103", description = "用户名或密码错误")
-    public R<Void> login(@RequestBody LoginDTO loginDTO){
-        return sysUserService.login(loginDTO);
+    public R<String> login(String userAccount, String password) {
+        LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
+        SysUser sysUser = sysUserMapper.selectOne(queryWrapper
+                .select(SysUser::getUserId,
+                        SysUser::getPassword).eq(SysUser::getUserAccount, userAccount));
+        if (sysUser == null) {
+            return R.fail(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+        if (BCryptUtils.matchesPassword(password, sysUser.getPassword())) {
+            return R.ok(tokenService.createToken(sysUser.getUserId(), secret,
+                    UserIdentity.ADMIN.getValue()));
+        }
+        return R.fail(ResultCode.FAILED_LOGIN);
     }
 
 
