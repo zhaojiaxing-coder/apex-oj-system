@@ -46,10 +46,10 @@ public class SysUserController {
         if (sysUser == null) {
             return R.fail(ResultCode.FAILED_USER_NOT_EXISTS);
         }
-        if (BCryptUtils.matchesPassword(password, sysUser.getPassword())) {
-            return R.ok(tokenService.createToken(sysUser.getUserId(), secret,
-                    UserIdentity.ADMIN.getValue()));
-        }
+//        if (BCryptUtils.matchesPassword(password, sysUser.getPassword())) {
+//            return R.ok(tokenService.createToken(sysUser.getUserId(), secret,
+//                    UserIdentity.ADMIN.getValue()));
+//        }
         return R.fail(ResultCode.FAILED_LOGIN);
     }
 
