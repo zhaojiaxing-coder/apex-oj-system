@@ -34,6 +34,7 @@
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
         <fastjson.version>2.0.53</fastjson.version>
         <jwt.version>0.9.1</jwt.version>
+        <hutool-all.version>5.8.22</hutool-all.version>
         <springdoc-openapi.version>2.2.0</springdoc-openapi.version>
         <jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
         <pagehelper.boot.version>2.0.0</pagehelper.boot.version>
