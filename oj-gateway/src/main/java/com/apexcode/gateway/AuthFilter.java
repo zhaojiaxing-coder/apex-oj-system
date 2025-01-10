@@ -1,7 +1,7 @@
 package com.apexcode.gateway;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.jwt.Claims;
+
 import com.alibaba.fastjson2.JSON;
 import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.HttpConstants;
@@ -11,6 +11,7 @@ import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.domain.LoginUser;
 import com.apexcode.common.security.utils.JwtUtils;
+import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -190,7 +191,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        return -200;
+        return -200; // 值越小 越先被执行
     }
 
     public static void main(String[] args) {
