@@ -8,6 +8,7 @@ import com.apexcode.common.core.constants.JwtConstants;
 import com.apexcode.common.core.utils.JwtUtils;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.core.domain.LoginUser;
+import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -49,12 +50,35 @@ public class TokenService {
         // 身份认证具体还要存储那些信息 redis 表明用户身份字段 identity 1 表示普通用户 2 表示管理员用户
         // key 必须保证唯一
         // 使用什么样的数据结构 String key value
-        String key = CacheConstants.LOGIN_TOKEN_KEY + userKey;
+        String key = getTokenKey(userKey);
         LoginUser loginUser = new LoginUser();
         loginUser.setIdentity(identity);
         redisService.setCacheObject(key, loginUser, CacheConstants.EXPIRATION, TimeUnit.MINUTES);
 
         return token;
+    }
+
+    public void extendToken(String token, String secret) {
+        Claims claims;
+        try {
+            claims = JwtUtils.parseToken(token, secret); // 获取令牌中的信息，解析payload中的信息，存储着用户唯一标识信息
+            if (claims == null) {
+                log.error("解析token: {}, 出现异常", token);
+                return;
+            }
+        } catch (Exception e) {
+            log.error("解析token: {}, 出现异常", token, e);
+            return;
+        }
+        String userKey = JwtUtils.getUserKey(claims); // 获取jwt中的key
+        String tokenkey = getTokenKey(userKey);
+
+//        延长过期时间
+        Long expire = redisService.getExpire(tokenkey, TimeUnit.MINUTES);
+        if (expire != null && expire < CacheConstants.REFRESH_TIME){
+            redisService.expire(tokenkey,CacheConstants.EXPIRATION,TimeUnit.MINUTES);
+        }
+
     }
 
 //    /**
@@ -144,10 +168,10 @@ public class TokenService {
 //        redisService.setCacheObject(userKey, loginUser);
 //        return true;
 //    }
-//
-//    private String getTokenKey(String token) {
-//        return ACCESS_TOKEN + token;
-//    }
+
+    private String getTokenKey(String token) {
+        return ACCESS_TOKEN + token;
+    }
 
 //    public static void main(String[] args) {
 //        System.out.println(UUID.fastUUID().toString());

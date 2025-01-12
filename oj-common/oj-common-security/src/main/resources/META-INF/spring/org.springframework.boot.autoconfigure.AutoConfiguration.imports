@@ -1,2 +1,4 @@
 com.apexcode.common.security.handler.GlobalExceptionHandler
 com.apexcode.common.security.service.TokenService
+com.apexcode.common.security.config.WebMvcConfig
+com.apexcode.common.security.interceptor.TokenInterceptor
