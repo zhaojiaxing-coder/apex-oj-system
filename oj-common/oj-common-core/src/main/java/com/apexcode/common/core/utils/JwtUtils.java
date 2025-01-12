@@ -1,5 +1,6 @@
-package com.apexcode.common.security.utils;
+package com.apexcode.common.core.utils;
 
+import com.apexcode.common.core.constants.JwtConstants;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -49,4 +50,18 @@ public class JwtUtils {
     }
 
 
+    public static String getUserKey(Claims claims) {
+        return toStr(claims.get(JwtConstants.LOGIN_USER_KEY));
+    }
+
+    private static String toStr(Object value) {
+        if (value == null){
+            return "";
+        }
+        return value.toString();
+    }
+
+    public static String getUserId(Claims claims) {
+        return toStr(claims.get(JwtConstants.LOGIN_USER_ID));
+    }
 }

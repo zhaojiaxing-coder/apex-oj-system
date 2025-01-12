@@ -1,4 +1,4 @@
-package com.apexcode.gateway;
+package com.apexcode.gateway.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.context.config.annotation.RefreshScope;

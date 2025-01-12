@@ -7,8 +7,8 @@ spring:
     nacos:
       discovery:
         namespace: da8d4d81-7ddb-4bbe-b333-6566b0cc1305
-        server-addr: http://localhost:8848
+        server-addr: http://localhost:18848
       config:
         namespace: da8d4d81-7ddb-4bbe-b333-6566b0cc1305
-        server-addr: http://localhost:8848
+        server-addr: http://localhost:18848
         file-extension: yaml

@@ -2,6 +2,8 @@ package com.apexcode.system.controller;
 
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.enums.ResultCode;
+import com.apexcode.common.core.enums.UserIdentity;
+import com.apexcode.system.domain.LoginUser;
 import com.apexcode.system.domain.SysUser;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
@@ -38,19 +40,8 @@ public class SysUserController {
     @ApiResponse(responseCode = "2000", description = "服务繁忙请稍后重试")
     @ApiResponse(responseCode = "3102", description = "用户不存在")
     @ApiResponse(responseCode = "3103", description = "用户名或密码错误")
-    public R<String> login(String userAccount, String password) {
-        LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
-        SysUser sysUser = sysUserMapper.selectOne(queryWrapper
-                .select(SysUser::getUserId,
-                        SysUser::getPassword).eq(SysUser::getUserAccount, userAccount));
-        if (sysUser == null) {
-            return R.fail(ResultCode.FAILED_USER_NOT_EXISTS);
-        }
-//        if (BCryptUtils.matchesPassword(password, sysUser.getPassword())) {
-//            return R.ok(tokenService.createToken(sysUser.getUserId(), secret,
-//                    UserIdentity.ADMIN.getValue()));
-//        }
-        return R.fail(ResultCode.FAILED_LOGIN);
+    public R<String> login(@RequestBody LoginDTO loginDTO) {
+        return sysUserService.login(loginDTO.getUserAccount(), loginDTO.getPassword());
     }
 
 
@@ -77,8 +68,8 @@ public class SysUserController {
 
     @Operation(summary = "用户详情", description = "根据查询条件查询用户详情")
     @GetMapping("/detail")
-    @Parameters(value = {
-            @Parameter(name = "userId", in = ParameterIn.QUERY, description = "用户ID"),
+    @Parameters(
+            value = {@Parameter(name = "userId", in = ParameterIn.QUERY, description = "用户ID"),
             @Parameter(name = "sex", in = ParameterIn.QUERY, description = "用户性别")
     })
     @ApiResponse(responseCode = "1000", description = "成功获取用户信息")
@@ -87,4 +78,6 @@ public class SysUserController {
     public R<SysUserVO> detail(@RequestParam(required = true) Long userId, @RequestParam(required = false) String sex) {
         return null;
     }
+
+
 }

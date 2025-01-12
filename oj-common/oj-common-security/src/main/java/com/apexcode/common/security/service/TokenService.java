@@ -5,11 +5,9 @@ import cn.hutool.core.lang.UUID;
 
 import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.JwtConstants;
+import com.apexcode.common.core.utils.JwtUtils;
 import com.apexcode.common.redis.service.RedisService;
-import com.apexcode.common.security.domain.LoginUser;
-import com.apexcode.common.security.utils.JwtUtils;
-import io.micrometer.common.util.StringUtils;
-import jakarta.servlet.http.HttpServletRequest;
+import com.apexcode.common.core.domain.LoginUser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -150,7 +148,7 @@ public class TokenService {
 //    private String getTokenKey(String token) {
 //        return ACCESS_TOKEN + token;
 //    }
-//
+
 //    public static void main(String[] args) {
 //        System.out.println(UUID.fastUUID().toString());
 //    }

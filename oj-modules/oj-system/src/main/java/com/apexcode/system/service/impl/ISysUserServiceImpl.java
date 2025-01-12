@@ -9,8 +9,6 @@ import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.service.TokenService;
-import com.apexcode.common.security.utils.JwtUtils;
-import com.apexcode.system.domain.LoginUser;
 import com.apexcode.system.domain.SysUser;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.mapper.SysUserMapper;
@@ -40,28 +38,18 @@ public class ISysUserServiceImpl implements ISysUserService {
     private TokenService tokenService;
 
     @Override
-    public R<String> login(LoginDTO loginDTO) {
-        // 通过账号去数据库中查询对应的用户信息
+    public R<String> login(String userAccount, String password) {
         LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
-        // select password from tb_sys_user where user_account = #{userAccount}
-        SysUser sysUser = sysUserMapper.selectOne(
-                queryWrapper.select(SysUser::getUserId,SysUser::getPassword)
-                        .eq(SysUser::getUserAccount, loginDTO.getUserAccount())
-        );
-
-        R<Void> loginResult = new R<>();
+        SysUser sysUser = sysUserMapper.selectOne(queryWrapper
+                .select(SysUser::getUserId, SysUser::getPassword)
+                .eq(SysUser::getUserAccount, userAccount));
         if (sysUser == null) {
             return R.fail(ResultCode.FAILED_USER_NOT_EXISTS);
         }
-
-        if (BCryptUtils.matchesPassword(loginDTO.getPassword(),sysUser.getPassword())) {
-            String token = tokenService.createToken(sysUser.getUserId(), secret, UserIdentity.ADMIN.getValue());
-
-//            return R.ok(tokenService.createToken(sysUser.getUserId(),
-//                    secret, UserIdentity.ADMIN.getValue(), sysUser.getNickName(), null));
-            return R.ok(token);
+        if (BCryptUtils.matchesPassword(password, sysUser.getPassword())) {
+            return R.ok(tokenService.createToken(sysUser.getUserId(),
+                    secret, UserIdentity.ADMIN.getValue()));
         }
-
         return R.fail(ResultCode.FAILED_LOGIN);
     }
 }

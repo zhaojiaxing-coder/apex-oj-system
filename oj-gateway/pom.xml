@@ -72,11 +72,6 @@
 
         </dependency>
 
-        <dependency>
-            <groupId>com.apexcode</groupId>
-            <artifactId>oj-common-security</artifactId>
-            <version>${oj-common-security.version}</version>
-        </dependency>
     </dependencies>
 
 </project>
