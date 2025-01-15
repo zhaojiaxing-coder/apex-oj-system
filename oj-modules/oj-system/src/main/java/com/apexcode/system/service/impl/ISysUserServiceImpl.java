@@ -56,24 +56,24 @@ public class ISysUserServiceImpl implements ISysUserService {
         return false;
     }
 
-    @Override
-    public R<LoginUserVO> info(String token) {
-        return null;
-    }
+//    @Override
+//    public R<LoginUserVO> info(String token) {
+//        return null;
+//    }
 
     @Override
     public int add(SysUserSaveDTO sysUserSaveDTO) {
-        List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
-                .eq(SysUser::getUserAccount, sysUserSaveDTO.getUserAccount()));
-        if (CollectionUtil.isNotEmpty(sysUserList)) {
-            //用户已经存在
-            //自定义的异常   公共的异常类
-            throw new ServiceException(ResultCode.AILED_USER_EXISTS);
-        }
+//        List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
+//                .eq(SysUser::getUserAccount, sysUserSaveDTO.getUserAccount()));
+//        if (CollectionUtil.isNotEmpty(sysUserList)) {
+//            //用户已经存在
+//            //自定义的异常   公共的异常类
+//            throw new ServiceException(ResultCode.AILED_USER_EXISTS);
+//        }
         SysUser sysUser = new SysUser();
         sysUser.setUserAccount(sysUserSaveDTO.getUserAccount());
         sysUser.setPassword(BCryptUtils.encryptPassword(sysUserSaveDTO.getPassword()));
-        sysUser.setCreateBy(Constants.SYSTEM_USER_ID);
+//        sysUser.setCreateBy(Constants.SYSTEM_USER_ID);
         return sysUserMapper.insert(sysUser);
     }
 }

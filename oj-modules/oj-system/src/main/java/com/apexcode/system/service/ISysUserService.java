@@ -10,7 +10,7 @@ public interface ISysUserService {
 
     boolean logout(String token);
 
-    R<LoginUserVO> info(String token);
+//    R<LoginUserVO> info(String token);
 
     int add(SysUserSaveDTO sysUserSaveDTO);
 
