@@ -1,8 +1,6 @@
 package com.apexcode.system.service.impl;
 
-import cn.hutool.core.lang.UUID;
-import com.apexcode.common.core.constants.CacheConstants;
-import com.apexcode.common.core.constants.JwtConstants;
+import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.domain.R;
 
 import com.apexcode.common.core.enums.ResultCode;
@@ -11,6 +9,7 @@ import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.service.TokenService;
 import com.apexcode.system.domain.SysUser;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
+import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.mapper.SysUserMapper;
 import com.apexcode.system.service.ISysUserService;
 import com.apexcode.system.utils.BCryptUtils;
@@ -20,9 +19,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
+import java.util.List;
+
 
 
 @Service
@@ -51,5 +49,32 @@ public class ISysUserServiceImpl implements ISysUserService {
                     secret, UserIdentity.ADMIN.getValue()));
         }
         return R.fail(ResultCode.FAILED_LOGIN);
+    }
+
+    @Override
+    public boolean logout(String token) {
+        return false;
+    }
+
+    @Override
+    public R<LoginUserVO> info(String token) {
+        return null;
+    }
+
+    @Override
+    public int add(SysUserSaveDTO sysUserSaveDTO) {
+//        checkParams(sysUserSaveDTO);
+        List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
+                .eq(SysUser::getUserAccount, sysUserSaveDTO.getUserAccount()));
+        if (CollectionUtil.isNotEmpty(sysUserList)) {
+            //用户已经存在
+            //自定义的异常   公共的异常类
+            throw new ServiceException(ResultCode.AILED_USER_EXISTS);
+        }
+        SysUser sysUser = new SysUser();
+        sysUser.setUserAccount(sysUserSaveDTO.getUserAccount());
+        sysUser.setPassword(BCryptUtils.encryptPassword(sysUserSaveDTO.getPassword()));
+        sysUser.setCreateBy(Constants.SYSTEM_USER_ID);
+        return sysUserMapper.insert(sysUser);
     }
 }
