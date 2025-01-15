@@ -1,5 +1,6 @@
 package com.apexcode.system.controller;
 
+import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
@@ -25,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/sysUser")
 @Tag(name = "管理员接口")
-public class SysUserController {
+public class SysUserController extends BaseController {
 
     @Autowired
     private ISysUserService sysUserService;
@@ -51,7 +52,7 @@ public class SysUserController {
     @ApiResponse(responseCode = "2000", description = "服务繁忙请稍后重试")
     @ApiResponse(responseCode = "3101", description = "用户已存在")
     public R<Void> add(@RequestBody SysUserSaveDTO sysUserSaveDTO) {
-        return sysUserService.add();
+        return toR(sysUserService.add(sysUserSaveDTO));
     }
 
     @DeleteMapping("/{userId}")

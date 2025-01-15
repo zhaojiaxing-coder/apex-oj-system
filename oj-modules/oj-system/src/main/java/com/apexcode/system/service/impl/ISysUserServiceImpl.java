@@ -63,7 +63,6 @@ public class ISysUserServiceImpl implements ISysUserService {
 
     @Override
     public int add(SysUserSaveDTO sysUserSaveDTO) {
-//        checkParams(sysUserSaveDTO);
         List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
                 .eq(SysUser::getUserAccount, sysUserSaveDTO.getUserAccount()));
         if (CollectionUtil.isNotEmpty(sysUserList)) {
