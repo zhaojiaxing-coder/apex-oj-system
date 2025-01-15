@@ -23,12 +23,13 @@ public class TokenInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String token = getToken(request);  //请求头中获取token
-//        if (StrUtil.isEmpty(token)) {
-//            return true;
-//        }
-//        Claims claims = tokenService.getClaims(token, secret);
-//        Long userId = tokenService.getUserId(claims);
-//        String userKey = tokenService.getUserKey(claims);
+        if (StrUtil.isEmpty(token)) {
+            return true;
+        }
+        Claims claims = tokenService.getClaims(token, secret);
+        Long userId = tokenService.getUserId(claims);
+        String userKey = tokenService.getUserKey(claims);
+
 //        ThreadLocalUtil.set(Constants.USER_ID, userId);
 //        ThreadLocalUtil.set(Constants.USER_KEY, userKey);
 
@@ -36,11 +37,6 @@ public class TokenInterceptor implements HandlerInterceptor {
         return true;
     }
 
-//    @Override
-//    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
-//            throws Exception {
-//        ThreadLocalUtil.remove();
-//    }
 
 
     private String getToken(HttpServletRequest request) {

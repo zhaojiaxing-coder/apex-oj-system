@@ -35,7 +35,7 @@ public class TokenService {
 
     private final static String ACCESS_TOKEN = CacheConstants.LOGIN_TOKEN_KEY;
 
-//    private final static Long MILLIS_MINUTE_TEN = CacheConstants.REFRESH_TIME * MILLIS_MINUTE;
+    private final static Long MILLIS_MINUTE_TEN = CacheConstants.REFRESH_TIME * MILLIS_MINUTE;
 
     /**
      * 创建令牌
@@ -81,99 +81,64 @@ public class TokenService {
 
     }
 
-//    /**
-//     * 获取用户身份信息
-//     *
-//     * @return 用户信息
-//     */
-//    public LoginUser getLoginUser() {
-//        return getLoginUser(ServletUtils.getRequest());
-//    }
-//
-//    /**
-//     * 获取用户身份信息
-//     *
-//     * @return 用户信息
-//     */
-//    public LoginUser getLoginUser(HttpServletRequest request) {
-//        // 获取请求携带的令牌
-//        String token = SecurityUtils.getToken(request);
-//        return getLoginUser(token);
-//    }
-//
-//    /**
-//     * 获取用户身份信息
-//     *
-//     * @return 用户信息
-//     */
-//    public LoginUser getLoginUser(String token) {
-//        try {
-//            if (StringUtils.isNotEmpty(token)) {
-//                String userKey = JwtUtils.getUserKey(token);
-//                return redisService.getCacheObject(getTokenKey(userKey), LoginUser.class);
-//            }
-//        } catch (Exception e) {
-//            log.error("获取用户信息异常'{}'", e.getMessage());
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 设置用户身份信息
-//     */
-//    public void setLoginUser(LoginUser loginUser) {
-//        if (StringUtils.isNotNull(loginUser) && StringUtils.isNotEmpty(loginUser.getToken())) {
-//            refreshToken(loginUser);
-//        }
-//    }
-//
-//    /**
-//     * 删除用户缓存信息
-//     */
-//    public void delLoginUser(String token) {
-//        if (StringUtils.isNotEmpty(token)) {
-//            String userkey = JwtUtils.getUserKey(token);
-//            redisService.deleteObject(getTokenKey(userkey));
-//        }
-//    }
-//
-//    /**
-//     * 验证令牌有效期，相差不足120分钟，自动刷新缓存
-//     *
-//     * @param loginUser
-//     */
-//    public void verifyToken(LoginUser loginUser) {
-//        long expireTime = loginUser.getExpireTime();
-//        long currentTime = System.currentTimeMillis();
-//        if (expireTime - currentTime <= MILLIS_MINUTE_TEN) {
-//            refreshToken(loginUser);
-//        }
-//    }
-//
-//    /**
-//     * 刷新令牌有效期
-//     *
-//     * @param loginUser 登录信息
-//     */
-//    public void refreshToken(LoginUser loginUser) {
-//        loginUser.setLoginTime(System.currentTimeMillis());
-//        loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
-//        // 根据uuid将loginUser缓存
-//        String userKey = getTokenKey(loginUser.getToken());
-//        redisService.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);
-//    }
-//
-//    public boolean refreshLoginUser(LoginUser loginUser) {
-//        String userKey = getTokenKey(loginUser.getToken());
-//        redisService.setCacheObject(userKey, loginUser);
-//        return true;
-//    }
-
-    private String getTokenKey(String token) {
-        return ACCESS_TOKEN + token;
+    public LoginUser getLoginUser(String token, String secret) {
+        String userKey = getUserKey(token, secret);
+        if (userKey == null) {
+            return null;
+        }
+        return redisService.getCacheObject(getTokenKey(userKey), LoginUser.class);
     }
 
-//    public static void main(String[] args) {
-//        System.out.println(UUID.fastUUID().toString());
+
+    public boolean deleteLoginUser(String token, String secret) {
+        String userKey = getUserKey(token, secret);
+        if (userKey == null) {
+            return false;
+        }
+        return redisService.deleteObject(getTokenKey(userKey));
+    }
+
+    public Long getUserId(Claims claims) {
+        if (claims == null) return null;
+        return Long.valueOf(JwtUtils.getUserId(claims));  //获取jwt中的key
+    }
+
+    public String getUserKey(Claims claims) {
+        if (claims == null) return null;
+        return JwtUtils.getUserKey(claims);  //获取jwt中的key
+    }
+
+    private String getUserKey(String token, String secret) {
+        Claims claims = getClaims(token, secret);
+        if (claims == null) return null;
+        return JwtUtils.getUserKey(claims);  //获取jwt中的key
+    }
+
+    public Claims getClaims(String token, String secret) {
+        Claims claims;
+        try {
+            claims = JwtUtils.parseToken(token, secret); //获取令牌中信息  解析payload中信息  存储着用户唯一标识信息
+            if (claims == null) {
+                log.error("解析token：{}, 出现异常", token);
+                return null;
+            }
+        } catch (Exception e) {
+            log.error("解析token：{}, 出现异常", token, e);
+            return null;
+        }
+        return claims;
+    }
+
+//    public void refreshLoginUser(String nickName, String headImage, String userKey) {
+//        String tokenKey = getTokenKey(userKey);
+//        LoginUser loginUser = redisService.getCacheObject(tokenKey, LoginUser.class);
+//        loginUser.setNickName(nickName);
+//        loginUser.setHeadImage(headImage);
+//        redisService.setCacheObject(tokenKey, loginUser);
 //    }
+
+    private String getTokenKey(String userKey) {
+        return CacheConstants.LOGIN_TOKEN_KEY + userKey;
+    }
+
 }
