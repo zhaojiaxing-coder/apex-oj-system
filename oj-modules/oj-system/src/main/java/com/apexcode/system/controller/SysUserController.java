@@ -2,17 +2,11 @@ package com.apexcode.system.controller;
 
 import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
-import com.apexcode.common.core.enums.ResultCode;
-import com.apexcode.common.core.enums.UserIdentity;
-import com.apexcode.system.domain.LoginUser;
-import com.apexcode.system.domain.SysUser;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.domain.sysuser.vo.SysUserVO;
 import com.apexcode.system.mapper.SysUserMapper;
 import com.apexcode.system.service.ISysUserService;
-import com.apexcode.system.utils.BCryptUtils;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -20,7 +14,6 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

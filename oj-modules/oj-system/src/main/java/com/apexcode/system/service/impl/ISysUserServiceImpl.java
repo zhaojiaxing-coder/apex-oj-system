@@ -6,11 +6,9 @@ import com.apexcode.common.core.domain.R;
 
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
-import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.security.service.TokenService;
-import com.apexcode.system.domain.SysUser;
-import com.apexcode.system.domain.sysuser.dto.LoginDTO;
+import com.apexcode.system.domain.sysuser.SysUser;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.mapper.SysUserMapper;
 import com.apexcode.system.service.ISysUserService;
