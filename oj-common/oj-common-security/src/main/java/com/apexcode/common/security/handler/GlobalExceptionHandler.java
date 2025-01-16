@@ -2,8 +2,10 @@ package com.apexcode.common.security.handler;
 
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.enums.ResultCode;
+import com.apexcode.common.security.exception.ServiceException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -34,12 +36,13 @@ public class GlobalExceptionHandler {
      * @param request 请求对象
      * @return 通用返回结果
      */
-    @ExceptionHandler(RuntimeException.class)
-    public R<?> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
+    @ExceptionHandler(ServiceException.class)
+    public R<?> handleRuntimeException(ServiceException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
+        ResultCode resultCode = e.getResultCode();
         // 记录日志
-         log.error("请求地址 '{}' 发生运行时异常.", requestURI, e);
-        return R.fail(ResultCode.ERROR);
+         log.error("请求地址 '{}' 发生业务异常: ", requestURI,resultCode.getMessage(), e);
+        return R.fail(resultCode);
     }
 
     /**

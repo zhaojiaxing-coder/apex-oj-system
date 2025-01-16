@@ -6,10 +6,15 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
+@ToString
 @TableName("tb_sys_user")
 public class SysUser extends BaseEntity {
     @TableId(type = IdType.ASSIGN_ID)
@@ -19,11 +24,12 @@ public class SysUser extends BaseEntity {
 
     private String password;
 
-    private Long createBy;
 
-    private LocalDateTime createTime;
+    public static void main(String[] args) {
+        SysUser sysUser = new SysUser();
+        sysUser.setUserAccount("123");
+        System.out.println(sysUser.getUserAccount());
+        System.out.println(sysUser);
+    }
 
-    private Long updateBy;
-
-    private LocalDateTime updateTime;
 }
