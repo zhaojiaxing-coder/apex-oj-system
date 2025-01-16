@@ -1,5 +1,6 @@
 package com.apexcode.system.test;
 
+import com.apexcode.system.domain.sysuser.dto.ValidationDTO;
 import com.apexcode.system.test.service.ITestService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,5 +28,11 @@ public class TestController {
         log.info("info");
         log.error("错误");
         return "日志测试";
+    }
+
+    @RequestMapping("/validation")
+    public String validation(ValidationDTO validationDTO){
+
+        return "参数注解";
     }
 }
