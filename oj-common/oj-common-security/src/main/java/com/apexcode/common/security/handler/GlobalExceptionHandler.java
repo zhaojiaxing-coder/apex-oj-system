@@ -46,6 +46,7 @@ public class GlobalExceptionHandler {
                 DefaultMessageSourceResolvable::getDefaultMessage, ", ");
         return R.fail(ResultCode.FAILED_PARAMS_VALIDATE.getCode(), message);
     }
+
     private <E> String join(Collection<E> collection, Function<E, String>
             function, CharSequence delimiter) {
         if (CollUtil.isEmpty(collection)) {
