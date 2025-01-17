@@ -1285,3 +1285,420 @@
 18:41:33.918 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialService - [free,100] - [null] CredentialService is freed
 18:41:33.920 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,211] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown stop
 18:41:33.921 [nacos-grpc-client-executor-localhost-17] INFO  c.a.n.c.r.c.g.GrpcClient - [printIfInfoEnabled,63] - [1737024050579_172.17.0.1_41102]Ignore complete event,isRunning:false,isAbandon=false
+19:46:05.480 [background-preinit] INFO  o.h.v.i.util.Version - [<clinit>,21] - HV000001: Hibernate Validator 8.0.0.Final
+19:46:05.784 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,87] - [settings] [req-serv] nacos-server port:8848
+19:46:05.785 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,98] - [settings] [http-client] connect timeout:1000
+19:46:05.786 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,105] - PER_TASK_CONFIG_SIZE: 3000.0
+19:46:05.813 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+19:46:05.813 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+19:46:05.817 [main] INFO  c.a.n.c.a.r.i.CredentialWatcher - [loadCredential,165] - null No credential found
+19:46:06.086 [main] INFO  c.a.n.c.c.i.LocalConfigInfoProcessor - [<clinit>,63] - LOCAL_SNAPSHOT_PATH:C:\Users\86152\nacos\config
+19:46:06.091 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0
+19:46:06.106 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$575/0x000002484c38cae8
+19:46:06.106 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$576/0x000002484c38cf08
+19:46:06.107 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Registry connection listener to current client:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$1
+19:46:06.107 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] RpcClient init, ServerListFactory = com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$2
+19:46:06.113 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+19:46:06.144 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+19:46:07.070 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Success to connect to server [localhost:18848] on start up, connectionId = 1737027966887_172.17.0.1_52440
+19:46:07.070 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Notify connected event to listeners.
+19:46:07.071 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.c.i.ClientWorker - [onConnected,639] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Connected,notify listen context...
+19:46:07.071 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+19:46:07.071 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [ae6d5c6b-ed74-4cec-85fc-cef188cc53e7_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$596/0x000002484c4d2780
+19:46:07.107 [main] INFO  c.a.n.c.c.i.Limiter - [<clinit>,62] - limitTime:5.0
+19:46:07.143 [main] INFO  c.a.n.c.c.u.JvmUtil - [<clinit>,54] - isMultiInstance:false
+19:46:07.150 [main] INFO  o.s.c.b.c.PropertySourceBootstrapConfiguration - [initialize,108] - Located property source: [BootstrapPropertySource {name='bootstrapProperties-oj-gateway-local.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway,DEFAULT_GROUP'}]
+19:46:07.155 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStartupProfileInfo,636] - The following 1 profile is active: "local"
+19:46:07.658 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [multipleStoresDetected,294] - Multiple Spring Data modules found, entering strict repository configuration mode
+19:46:07.663 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,138] - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+19:46:07.685 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,208] - Finished Spring Data repository scanning in 6 ms. Found 0 Redis repository interfaces.
+19:46:07.837 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=77bf064f-22fc-3b82-92b5-0a4fec422801
+19:46:07.875 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:46:07.876 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:46:07.877 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:46:09.232 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [After]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Before]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Between]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Cookie]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Header]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Host]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Method]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Path]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Query]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [ReadBody]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [RemoteAddr]
+19:46:09.233 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+19:46:09.234 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Weight]
+19:46:09.234 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [CloudFoundryRouteService]
+19:46:09.847 [main] INFO  o.s.b.w.e.n.NettyWebServer - [start,111] - Netty started on port 19090
+19:46:10.166 [main] INFO  c.a.n.client.naming - [initNamespaceForNaming,62] - initializer namespace from ans.namespace attribute : null
+19:46:10.167 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$0,66] - initializer namespace from ALIBABA_ALIWARE_NAMESPACE attribute :null
+19:46:10.168 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$1,73] - initializer namespace from namespace attribute :null
+19:46:10.177 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+19:46:10.178 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+19:46:10.181 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of f902edf8-c3f3-49c2-8f9d-826900932027
+19:46:10.182 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] RpcClient init, ServerListFactory = com.alibaba.nacos.client.naming.core.ServerListManager
+19:46:10.182 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] Registry connection listener to current client:com.alibaba.nacos.client.naming.remote.gprc.redo.NamingGrpcRedoService
+19:46:10.183 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] Register server push request handler:com.alibaba.nacos.client.naming.remote.gprc.NamingPushRequestHandler
+19:46:10.183 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+19:46:10.183 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+19:46:10.314 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] Success to connect to server [localhost:18848] on start up, connectionId = 1737027970193_172.17.0.1_52446
+19:46:10.314 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+19:46:10.314 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] Notify connected event to listeners.
+19:46:10.314 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.client.naming - [onConnected,78] - Grpc connection connect
+19:46:10.314 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f902edf8-c3f3-49c2-8f9d-826900932027] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$596/0x000002484c4d2780
+19:46:10.316 [main] INFO  c.a.n.client.naming - [registerService,121] - [REGISTER-SERVICE] da8d4d81-7ddb-4bbe-b333-6566b0cc1305 registering service oj-gateway with instance Instance{instanceId='null', ip='192.168.18.3', port=19090, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={IPv6=[2408:8213:9038:6470:6a94:48b3:dc7a:9cac], preserved.register.source=SPRING_CLOUD}}
+19:46:10.332 [main] INFO  c.a.c.n.r.NacosServiceRegistry - [register,76] - nacos registry, DEFAULT_GROUP oj-gateway 192.168.18.3:19090 register finished
+19:46:10.370 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStarted,57] - Started ApexOJGatewayApplication in 5.396 seconds (process running for 6.157)
+19:46:10.374 [main] INFO  c.a.n.c.c.i.CacheData - [<clinit>,67] - nacos.cache.data.init.snapshot = true 
+19:46:10.375 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway-local.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:46:10.381 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, cnt=1
+19:46:10.381 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP
+19:46:10.381 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:46:10.381 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway, group=DEFAULT_GROUP, cnt=1
+19:46:10.381 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway, group=DEFAULT_GROUP
+19:46:10.382 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:46:10.382 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway.yaml, group=DEFAULT_GROUP, cnt=1
+19:46:10.382 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway.yaml, group=DEFAULT_GROUP
+19:53:44.728 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,95] - De-registering from Nacos Server now...
+19:53:44.728 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [deregisterService,217] - [DEREGISTER-SERVICE] da8d4d81-7ddb-4bbe-b333-6566b0cc1305 deregistering service oj-gateway with instance: Instance{instanceId='null', ip='192.168.18.3', port=19090, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={}}
+19:53:44.732 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,115] - De-registration finished.
+19:53:44.733 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,256] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown begin
+19:53:44.733 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,136] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown begin
+19:53:44.733 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,138] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown stop
+19:53:44.733 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,258] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown stop
+19:53:44.733 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,204] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown begin
+19:53:44.733 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,143] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown begin
+19:53:44.733 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,145] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown stop
+19:53:44.734 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,194] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown begin
+19:53:44.734 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,199] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown stop
+19:53:44.734 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,484] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown begin
+19:53:44.734 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,486] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown stop
+19:53:44.734 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,429] - Shutdown rpc client, set status to shutdown
+19:53:44.734 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,431] - Shutdown client event executor java.util.concurrent.ScheduledThreadPoolExecutor@6d7faae9[Running, pool size = 2, active threads = 2, queued tasks = 0, completed tasks = 0]
+19:53:44.734 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [closeConnection,584] - Close current connection 1737027970193_172.17.0.1_52446
+19:53:44.736 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.c.g.GrpcClient - [shutdown,159] - Shutdown grpc executor java.util.concurrent.ThreadPoolExecutor@930ef31[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 102]
+19:53:44.737 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,318] - Shutdown grpc redo service executor java.util.concurrent.ScheduledThreadPoolExecutor@2ef7b225[Running, pool size = 1, active threads = 0, queued tasks = 1, completed tasks = 151]
+19:53:44.738 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialWatcher - [stop,106] - [null] CredentialWatcher is stopped
+19:53:44.738 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialService - [free,100] - [null] CredentialService is freed
+19:53:44.738 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,211] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown stop
+19:53:46.522 [com.alibaba.nacos.client.Worker] INFO  c.a.n.c.a.r.i.CredentialWatcher - [loadCredential,165] - null No credential found
+19:53:49.113 [background-preinit] INFO  o.h.v.i.util.Version - [<clinit>,21] - HV000001: Hibernate Validator 8.0.0.Final
+19:53:49.345 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,87] - [settings] [req-serv] nacos-server port:8848
+19:53:49.346 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,98] - [settings] [http-client] connect timeout:1000
+19:53:49.346 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,105] - PER_TASK_CONFIG_SIZE: 3000.0
+19:53:49.365 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+19:53:49.365 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+19:53:49.367 [main] INFO  c.a.n.c.a.r.i.CredentialWatcher - [loadCredential,165] - null No credential found
+19:53:49.575 [main] INFO  c.a.n.c.c.i.LocalConfigInfoProcessor - [<clinit>,63] - LOCAL_SNAPSHOT_PATH:C:\Users\86152\nacos\config
+19:53:49.578 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of 7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0
+19:53:49.588 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$575/0x000001de2f38ca80
+19:53:49.588 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$576/0x000001de2f38cea0
+19:53:49.589 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Registry connection listener to current client:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$1
+19:53:49.589 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] RpcClient init, ServerListFactory = com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$2
+19:53:49.594 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+19:53:49.617 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+19:53:50.309 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Success to connect to server [localhost:18848] on start up, connectionId = 1737028430135_172.17.0.1_33954
+19:53:50.309 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Notify connected event to listeners.
+19:53:50.310 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.c.i.ClientWorker - [onConnected,639] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Connected,notify listen context...
+19:53:50.310 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+19:53:50.310 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$596/0x000001de2f4d20d8
+19:53:50.332 [main] INFO  c.a.n.c.c.i.Limiter - [<clinit>,62] - limitTime:5.0
+19:53:50.358 [main] INFO  c.a.n.c.c.u.JvmUtil - [<clinit>,54] - isMultiInstance:false
+19:53:50.369 [main] INFO  o.s.c.b.c.PropertySourceBootstrapConfiguration - [initialize,108] - Located property source: [BootstrapPropertySource {name='bootstrapProperties-oj-gateway-local.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway,DEFAULT_GROUP'}]
+19:53:50.374 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStartupProfileInfo,636] - The following 1 profile is active: "local"
+19:53:50.723 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [multipleStoresDetected,294] - Multiple Spring Data modules found, entering strict repository configuration mode
+19:53:50.725 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,138] - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+19:53:50.738 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,208] - Finished Spring Data repository scanning in 5 ms. Found 0 Redis repository interfaces.
+19:53:50.836 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=77bf064f-22fc-3b82-92b5-0a4fec422801
+19:53:50.867 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:53:50.869 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:53:50.870 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:53:51.764 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [After]
+19:53:51.764 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Before]
+19:53:51.764 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Between]
+19:53:51.764 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Cookie]
+19:53:51.764 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Header]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Host]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Method]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Path]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Query]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [ReadBody]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [RemoteAddr]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Weight]
+19:53:51.765 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [CloudFoundryRouteService]
+19:53:52.228 [main] INFO  o.s.b.w.e.n.NettyWebServer - [start,111] - Netty started on port 19090
+19:53:52.491 [main] INFO  c.a.n.client.naming - [initNamespaceForNaming,62] - initializer namespace from ans.namespace attribute : null
+19:53:52.492 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$0,66] - initializer namespace from ALIBABA_ALIWARE_NAMESPACE attribute :null
+19:53:52.492 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$1,73] - initializer namespace from namespace attribute :null
+19:53:52.497 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+19:53:52.497 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+19:53:52.500 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of 437f0f48-caa6-497d-9d07-9c8738190af5
+19:53:52.502 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] RpcClient init, ServerListFactory = com.alibaba.nacos.client.naming.core.ServerListManager
+19:53:52.502 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Registry connection listener to current client:com.alibaba.nacos.client.naming.remote.gprc.redo.NamingGrpcRedoService
+19:53:52.502 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Register server push request handler:com.alibaba.nacos.client.naming.remote.gprc.NamingPushRequestHandler
+19:53:52.502 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+19:53:52.503 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+19:53:52.616 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Success to connect to server [localhost:18848] on start up, connectionId = 1737028432510_172.17.0.1_33966
+19:53:52.616 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+19:53:52.616 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Notify connected event to listeners.
+19:53:52.616 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$596/0x000001de2f4d20d8
+19:53:52.616 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.client.naming - [onConnected,78] - Grpc connection connect
+19:53:52.617 [main] INFO  c.a.n.client.naming - [registerService,121] - [REGISTER-SERVICE] da8d4d81-7ddb-4bbe-b333-6566b0cc1305 registering service oj-gateway with instance Instance{instanceId='null', ip='192.168.18.3', port=19090, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={IPv6=[2408:8213:9038:6470:6a94:48b3:dc7a:9cac], preserved.register.source=SPRING_CLOUD}}
+19:53:52.629 [main] INFO  c.a.c.n.r.NacosServiceRegistry - [register,76] - nacos registry, DEFAULT_GROUP oj-gateway 192.168.18.3:19090 register finished
+19:53:52.667 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStarted,57] - Started ApexOJGatewayApplication in 4.058 seconds (process running for 4.625)
+19:53:52.669 [main] INFO  c.a.n.c.c.i.CacheData - [<clinit>,67] - nacos.cache.data.init.snapshot = true 
+19:53:52.670 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway-local.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:53:52.675 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, cnt=1
+19:53:52.675 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP
+19:53:52.676 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:53:52.676 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway, group=DEFAULT_GROUP, cnt=1
+19:53:52.676 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway, group=DEFAULT_GROUP
+19:53:52.676 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:53:52.676 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway.yaml, group=DEFAULT_GROUP, cnt=1
+19:53:52.676 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway.yaml, group=DEFAULT_GROUP
+19:53:57.517 [boundedElastic-1] INFO  c.a.n.client.naming - [subscribe,167] - [SUBSCRIBE-SERVICE] service:oj-system, group:DEFAULT_GROUP, clusters: 
+19:53:57.528 [boundedElastic-1] INFO  c.a.n.client.naming - [isChangedServiceInfo,184] - init new ips(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000}]
+19:53:57.529 [boundedElastic-1] INFO  c.a.n.client.naming - [processServiceInfo,169] - current ips:(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000}]
+19:53:58.062 [nacos-grpc-client-executor-localhost-8] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Receive server push request, request = NotifySubscriberRequest, requestId = 65
+19:53:58.062 [nacos-grpc-client-executor-localhost-8] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [437f0f48-caa6-497d-9d07-9c8738190af5] Ack server push request, request = NotifySubscriberRequest, requestId = 65
+19:56:25.395 [nacos-grpc-client-executor-localhost-48] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Receive server push request, request = ConfigChangeNotifyRequest, requestId = 66
+19:56:25.395 [nacos-grpc-client-executor-localhost-48] INFO  c.a.n.c.c.i.ClientWorker - [lambda$initRpcClientHandler$0,606] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] [server-push] config changed. dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP,tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:56:25.395 [nacos-grpc-client-executor-localhost-48] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [7c139c29-641d-4431-9127-bf7fd0c81e4d_config-0] Ack server push request, request = ConfigChangeNotifyRequest, requestId = 66
+19:56:25.408 [com.alibaba.nacos.client.Worker] INFO  c.a.n.c.c.i.ClientWorker - [refreshContentAndCheck,449] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [data-received] dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, md5=7baef7c23f73de5917e24a5ab436d95a, content=server:
+  port: 19090
+
+spring:
+  data:
+    redis:
+      host: localhost        
+      password: 1234..., type=yaml
+19:56:25.410 [com.alibaba.nacos.client.Worker] INFO  c.a.n.c.c.i.CacheData - [safeNotifyListener,383] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [notify-listener] time cost=0ms in ClientWorker, dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, md5=7baef7c23f73de5917e24a5ab436d95a, listener=com.alibaba.cloud.nacos.refresh.NacosContextRefresher$1@29de7698 
+19:56:25.410 [nacos.client.cachedata.internal.notifier] INFO  c.a.n.c.c.i.CacheData - [lambda$safeNotifyListener$1,319] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [notify-context] dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, md5=7baef7c23f73de5917e24a5ab436d95a
+19:56:25.624 [nacos.client.cachedata.internal.notifier] INFO  o.s.c.b.c.PropertySourceBootstrapConfiguration - [initialize,108] - Located property source: [BootstrapPropertySource {name='bootstrapProperties-oj-gateway-local.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway,DEFAULT_GROUP'}]
+19:56:25.626 [nacos.client.cachedata.internal.notifier] INFO  o.s.b.SpringApplication - [logStartupProfileInfo,636] - The following 1 profile is active: "local"
+19:56:25.630 [nacos.client.cachedata.internal.notifier] INFO  o.s.b.SpringApplication - [logStarted,57] - Started application in 0.217 seconds (process running for 157.587)
+19:56:25.662 [nacos.client.cachedata.internal.notifier] INFO  o.s.c.e.e.RefreshEventListener - [handle,73] - Refresh keys changed: [security.ignore.whites[1]]
+19:56:25.662 [nacos.client.cachedata.internal.notifier] INFO  c.a.n.c.c.i.CacheData - [lambda$safeNotifyListener$1,345] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [notify-ok] dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, md5=7baef7c23f73de5917e24a5ab436d95a, listener=com.alibaba.cloud.nacos.refresh.NacosContextRefresher$1@29de7698 ,cost=252 millis.
+19:57:30.542 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,95] - De-registering from Nacos Server now...
+19:57:30.542 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [deregisterService,217] - [DEREGISTER-SERVICE] da8d4d81-7ddb-4bbe-b333-6566b0cc1305 deregistering service oj-gateway with instance: Instance{instanceId='null', ip='192.168.18.3', port=19090, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={}}
+19:57:30.547 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,115] - De-registration finished.
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,256] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown begin
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,136] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown begin
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,138] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown stop
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,258] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown stop
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,204] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown begin
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,143] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown begin
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,145] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown stop
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,194] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown begin
+19:57:30.548 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,199] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown stop
+19:57:30.549 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,484] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown begin
+19:57:30.549 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,486] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown stop
+19:57:30.549 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,429] - Shutdown rpc client, set status to shutdown
+19:57:30.549 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,431] - Shutdown client event executor java.util.concurrent.ScheduledThreadPoolExecutor@20757529[Running, pool size = 2, active threads = 2, queued tasks = 0, completed tasks = 0]
+19:57:30.549 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [closeConnection,584] - Close current connection 1737028432510_172.17.0.1_33966
+19:57:30.552 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.c.g.GrpcClient - [shutdown,159] - Shutdown grpc executor java.util.concurrent.ThreadPoolExecutor@4902ca95[Running, pool size = 3, active threads = 0, queued tasks = 0, completed tasks = 54]
+19:57:30.553 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,318] - Shutdown grpc redo service executor java.util.concurrent.ScheduledThreadPoolExecutor@17da17af[Running, pool size = 1, active threads = 0, queued tasks = 1, completed tasks = 72]
+19:57:30.553 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialWatcher - [stop,106] - [null] CredentialWatcher is stopped
+19:57:30.553 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialService - [free,100] - [null] CredentialService is freed
+19:57:30.553 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,211] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown stop
+19:57:36.329 [background-preinit] INFO  o.h.v.i.util.Version - [<clinit>,21] - HV000001: Hibernate Validator 8.0.0.Final
+19:57:36.549 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,87] - [settings] [req-serv] nacos-server port:8848
+19:57:36.549 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,98] - [settings] [http-client] connect timeout:1000
+19:57:36.550 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,105] - PER_TASK_CONFIG_SIZE: 3000.0
+19:57:36.569 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+19:57:36.570 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+19:57:36.572 [main] INFO  c.a.n.c.a.r.i.CredentialWatcher - [loadCredential,165] - null No credential found
+19:57:36.807 [main] INFO  c.a.n.c.c.i.LocalConfigInfoProcessor - [<clinit>,63] - LOCAL_SNAPSHOT_PATH:C:\Users\86152\nacos\config
+19:57:36.812 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of 2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0
+19:57:36.825 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$574/0x0000024dbd3b8658
+19:57:36.826 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$575/0x0000024dbd3b8a78
+19:57:36.826 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Registry connection listener to current client:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$1
+19:57:36.826 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] RpcClient init, ServerListFactory = com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$2
+19:57:36.833 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+19:57:36.862 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+19:57:37.622 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Success to connect to server [localhost:18848] on start up, connectionId = 1737028657448_172.17.0.1_33914
+19:57:37.623 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Notify connected event to listeners.
+19:57:37.623 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.c.i.ClientWorker - [onConnected,639] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Connected,notify listen context...
+19:57:37.623 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+19:57:37.623 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [2a53aff2-4b37-418c-b2e7-c041cfd1cbab_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$595/0x0000024dbd4ff968
+19:57:37.650 [main] INFO  c.a.n.c.c.i.Limiter - [<clinit>,62] - limitTime:5.0
+19:57:37.676 [main] INFO  c.a.n.c.c.u.JvmUtil - [<clinit>,54] - isMultiInstance:false
+19:57:37.683 [main] INFO  o.s.c.b.c.PropertySourceBootstrapConfiguration - [initialize,108] - Located property source: [BootstrapPropertySource {name='bootstrapProperties-oj-gateway-local.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway,DEFAULT_GROUP'}]
+19:57:37.687 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStartupProfileInfo,636] - The following 1 profile is active: "local"
+19:57:38.117 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [multipleStoresDetected,294] - Multiple Spring Data modules found, entering strict repository configuration mode
+19:57:38.120 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,138] - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+19:57:38.135 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,208] - Finished Spring Data repository scanning in 6 ms. Found 0 Redis repository interfaces.
+19:57:38.248 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=77bf064f-22fc-3b82-92b5-0a4fec422801
+19:57:38.272 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:57:38.273 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:57:38.274 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+19:57:39.343 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [After]
+19:57:39.344 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Before]
+19:57:39.344 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Between]
+19:57:39.344 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Cookie]
+19:57:39.344 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Header]
+19:57:39.344 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Host]
+19:57:39.344 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Method]
+19:57:39.344 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Path]
+19:57:39.345 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Query]
+19:57:39.345 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [ReadBody]
+19:57:39.345 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [RemoteAddr]
+19:57:39.345 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+19:57:39.345 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Weight]
+19:57:39.345 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [CloudFoundryRouteService]
+19:57:39.823 [main] INFO  o.s.b.w.e.n.NettyWebServer - [start,111] - Netty started on port 19090
+19:57:40.101 [main] INFO  c.a.n.client.naming - [initNamespaceForNaming,62] - initializer namespace from ans.namespace attribute : null
+19:57:40.102 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$0,66] - initializer namespace from ALIBABA_ALIWARE_NAMESPACE attribute :null
+19:57:40.102 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$1,73] - initializer namespace from namespace attribute :null
+19:57:40.108 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+19:57:40.109 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+19:57:40.112 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of b859954d-9e0d-49eb-8b70-ff9e97d166f6
+19:57:40.113 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] RpcClient init, ServerListFactory = com.alibaba.nacos.client.naming.core.ServerListManager
+19:57:40.114 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Registry connection listener to current client:com.alibaba.nacos.client.naming.remote.gprc.redo.NamingGrpcRedoService
+19:57:40.114 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Register server push request handler:com.alibaba.nacos.client.naming.remote.gprc.NamingPushRequestHandler
+19:57:40.114 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+19:57:40.115 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+19:57:40.230 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Success to connect to server [localhost:18848] on start up, connectionId = 1737028660122_172.17.0.1_33922
+19:57:40.230 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+19:57:40.230 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Notify connected event to listeners.
+19:57:40.230 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$595/0x0000024dbd4ff968
+19:57:40.231 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.client.naming - [onConnected,78] - Grpc connection connect
+19:57:40.233 [main] INFO  c.a.n.client.naming - [registerService,121] - [REGISTER-SERVICE] da8d4d81-7ddb-4bbe-b333-6566b0cc1305 registering service oj-gateway with instance Instance{instanceId='null', ip='192.168.18.3', port=19090, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={IPv6=[2408:8213:9038:6470:6a94:48b3:dc7a:9cac], preserved.register.source=SPRING_CLOUD}}
+19:57:40.244 [main] INFO  c.a.c.n.r.NacosServiceRegistry - [register,76] - nacos registry, DEFAULT_GROUP oj-gateway 192.168.18.3:19090 register finished
+19:57:40.284 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStarted,57] - Started ApexOJGatewayApplication in 4.472 seconds (process running for 5.312)
+19:57:40.287 [main] INFO  c.a.n.c.c.i.CacheData - [<clinit>,67] - nacos.cache.data.init.snapshot = true 
+19:57:40.289 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway-local.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:57:40.293 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, cnt=1
+19:57:40.293 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP
+19:57:40.293 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:57:40.293 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway, group=DEFAULT_GROUP, cnt=1
+19:57:40.294 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway, group=DEFAULT_GROUP
+19:57:40.294 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+19:57:40.294 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway.yaml, group=DEFAULT_GROUP, cnt=1
+19:57:40.294 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway.yaml, group=DEFAULT_GROUP
+19:57:48.557 [boundedElastic-1] INFO  c.a.n.client.naming - [subscribe,167] - [SUBSCRIBE-SERVICE] service:oj-system, group:DEFAULT_GROUP, clusters: 
+19:57:48.577 [boundedElastic-1] INFO  c.a.n.client.naming - [isChangedServiceInfo,184] - init new ips(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:57:48.579 [boundedElastic-1] INFO  c.a.n.client.naming - [processServiceInfo,169] - current ips:(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:57:49.091 [nacos-grpc-client-executor-localhost-7] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Receive server push request, request = NotifySubscriberRequest, requestId = 67
+19:57:49.092 [nacos-grpc-client-executor-localhost-7] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Ack server push request, request = NotifySubscriberRequest, requestId = 67
+19:58:02.218 [nacos-grpc-client-executor-localhost-10] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Receive server push request, request = NotifySubscriberRequest, requestId = 68
+19:58:02.218 [nacos-grpc-client-executor-localhost-10] INFO  c.a.n.client.naming - [isChangedServiceInfo,241] - removed ips(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:58:02.219 [nacos-grpc-client-executor-localhost-10] INFO  c.a.n.client.naming - [processServiceInfo,169] - current ips:(0) service: DEFAULT_GROUP@@oj-system -> []
+19:58:02.220 [nacos-grpc-client-executor-localhost-10] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Ack server push request, request = NotifySubscriberRequest, requestId = 68
+19:58:08.712 [nacos-grpc-client-executor-localhost-11] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Receive server push request, request = NotifySubscriberRequest, requestId = 69
+19:58:08.713 [nacos-grpc-client-executor-localhost-11] INFO  c.a.n.client.naming - [isChangedServiceInfo,235] - new ips(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:58:08.713 [nacos-grpc-client-executor-localhost-11] INFO  c.a.n.client.naming - [processServiceInfo,169] - current ips:(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:58:08.714 [nacos-grpc-client-executor-localhost-11] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Ack server push request, request = NotifySubscriberRequest, requestId = 69
+19:59:44.999 [nacos-grpc-client-executor-localhost-30] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Receive server push request, request = NotifySubscriberRequest, requestId = 70
+19:59:45.000 [nacos-grpc-client-executor-localhost-30] INFO  c.a.n.client.naming - [isChangedServiceInfo,241] - removed ips(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:59:45.000 [nacos-grpc-client-executor-localhost-30] INFO  c.a.n.client.naming - [processServiceInfo,169] - current ips:(0) service: DEFAULT_GROUP@@oj-system -> []
+19:59:45.001 [nacos-grpc-client-executor-localhost-30] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Ack server push request, request = NotifySubscriberRequest, requestId = 70
+19:59:54.577 [nacos-grpc-client-executor-localhost-32] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Receive server push request, request = NotifySubscriberRequest, requestId = 71
+19:59:54.578 [nacos-grpc-client-executor-localhost-32] INFO  c.a.n.client.naming - [isChangedServiceInfo,235] - new ips(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:59:54.578 [nacos-grpc-client-executor-localhost-32] INFO  c.a.n.client.naming - [processServiceInfo,169] - current ips:(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatInterval":5000,"instanceHeartBeatTimeOut":15000}]
+19:59:54.579 [nacos-grpc-client-executor-localhost-32] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [b859954d-9e0d-49eb-8b70-ff9e97d166f6] Ack server push request, request = NotifySubscriberRequest, requestId = 71
+20:01:01.348 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,95] - De-registering from Nacos Server now...
+20:01:01.348 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [deregisterService,217] - [DEREGISTER-SERVICE] da8d4d81-7ddb-4bbe-b333-6566b0cc1305 deregistering service oj-gateway with instance: Instance{instanceId='null', ip='192.168.18.3', port=19090, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={}}
+20:01:01.356 [SpringApplicationShutdownHook] INFO  c.a.c.n.r.NacosServiceRegistry - [deregister,115] - De-registration finished.
+20:01:01.357 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,256] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown begin
+20:01:01.357 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,136] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown begin
+20:01:01.357 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,138] - com.alibaba.nacos.client.naming.backups.FailoverReactor do shutdown stop
+20:01:01.357 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,258] - com.alibaba.nacos.client.naming.cache.ServiceInfoHolder do shutdown stop
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,204] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown begin
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,143] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown begin
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,145] - com.alibaba.nacos.client.naming.core.ServiceInfoUpdateService do shutdown stop
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,194] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown begin
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,199] - com.alibaba.nacos.client.naming.core.ServerListManager do shutdown stop
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,484] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown begin
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,486] - com.alibaba.nacos.client.naming.remote.http.NamingHttpClientProxy do shutdown stop
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,429] - Shutdown rpc client, set status to shutdown
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [shutdown,431] - Shutdown client event executor java.util.concurrent.ScheduledThreadPoolExecutor@60b9256d[Running, pool size = 2, active threads = 2, queued tasks = 0, completed tasks = 0]
+20:01:01.358 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.client - [closeConnection,584] - Close current connection 1737028660122_172.17.0.1_33922
+20:01:01.362 [SpringApplicationShutdownHook] INFO  c.a.n.c.r.c.g.GrpcClient - [shutdown,159] - Shutdown grpc executor java.util.concurrent.ThreadPoolExecutor@51337435[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 50]
+20:01:01.362 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,318] - Shutdown grpc redo service executor java.util.concurrent.ScheduledThreadPoolExecutor@6e8e95ee[Running, pool size = 1, active threads = 0, queued tasks = 1, completed tasks = 66]
+20:01:01.362 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialWatcher - [stop,106] - [null] CredentialWatcher is stopped
+20:01:01.362 [SpringApplicationShutdownHook] INFO  c.a.n.c.a.r.i.CredentialService - [free,100] - [null] CredentialService is freed
+20:01:01.363 [SpringApplicationShutdownHook] INFO  c.a.n.client.naming - [shutdown,211] - com.alibaba.nacos.client.naming.remote.NamingClientProxyDelegate do shutdown stop
+20:01:01.868 [com.alibaba.nacos.client.Worker] INFO  c.a.n.c.a.r.i.CredentialWatcher - [loadCredential,165] - null No credential found
+20:01:05.735 [background-preinit] INFO  o.h.v.i.util.Version - [<clinit>,21] - HV000001: Hibernate Validator 8.0.0.Final
+20:01:05.997 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,87] - [settings] [req-serv] nacos-server port:8848
+20:01:05.997 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,98] - [settings] [http-client] connect timeout:1000
+20:01:05.998 [main] INFO  c.a.n.c.u.ParamUtil - [<clinit>,105] - PER_TASK_CONFIG_SIZE: 3000.0
+20:01:06.019 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+20:01:06.019 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+20:01:06.020 [main] INFO  c.a.n.c.a.r.i.CredentialWatcher - [loadCredential,165] - null No credential found
+20:01:06.223 [main] INFO  c.a.n.c.c.i.LocalConfigInfoProcessor - [<clinit>,63] - LOCAL_SNAPSHOT_PATH:C:\Users\86152\nacos\config
+20:01:06.226 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of 22a278f0-a9bb-4984-99ba-49fe1280a370_config-0
+20:01:06.235 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$575/0x000002a84938c068
+20:01:06.236 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Register server push request handler:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$$Lambda$576/0x000002a84938c488
+20:01:06.236 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Registry connection listener to current client:com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$1
+20:01:06.236 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] RpcClient init, ServerListFactory = com.alibaba.nacos.client.config.impl.ClientWorker$ConfigRpcTransportClient$2
+20:01:06.242 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+20:01:06.268 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+20:01:06.976 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Success to connect to server [localhost:18848] on start up, connectionId = 1737028866802_172.17.0.1_36222
+20:01:06.976 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Notify connected event to listeners.
+20:01:06.977 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.c.i.ClientWorker - [onConnected,639] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Connected,notify listen context...
+20:01:06.977 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+20:01:06.977 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [22a278f0-a9bb-4984-99ba-49fe1280a370_config-0] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$596/0x000002a8494d1ad0
+20:01:07.002 [main] INFO  c.a.n.c.c.i.Limiter - [<clinit>,62] - limitTime:5.0
+20:01:07.028 [main] INFO  c.a.n.c.c.u.JvmUtil - [<clinit>,54] - isMultiInstance:false
+20:01:07.034 [main] INFO  o.s.c.b.c.PropertySourceBootstrapConfiguration - [initialize,108] - Located property source: [BootstrapPropertySource {name='bootstrapProperties-oj-gateway-local.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway.yaml,DEFAULT_GROUP'}, BootstrapPropertySource {name='bootstrapProperties-oj-gateway,DEFAULT_GROUP'}]
+20:01:07.038 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStartupProfileInfo,636] - The following 1 profile is active: "local"
+20:01:07.383 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [multipleStoresDetected,294] - Multiple Spring Data modules found, entering strict repository configuration mode
+20:01:07.385 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,138] - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+20:01:07.398 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - [registerRepositoriesIn,208] - Finished Spring Data repository scanning in 4 ms. Found 0 Redis repository interfaces.
+20:01:07.515 [main] INFO  o.s.c.c.s.GenericScope - [setSerializationId,282] - BeanFactory id=77bf064f-22fc-3b82-92b5-0a4fec422801
+20:01:07.539 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+20:01:07.541 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+20:01:07.541 [main] INFO  o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - [postProcessAfterInitialization,409] - Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [After]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Before]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Between]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Cookie]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Header]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Host]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Method]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Path]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Query]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [ReadBody]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [RemoteAddr]
+20:01:08.458 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+20:01:08.459 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [Weight]
+20:01:08.459 [main] INFO  o.s.c.g.r.RouteDefinitionRouteLocator - [lambda$initFactories$1,88] - Loaded RoutePredicateFactory [CloudFoundryRouteService]
+20:01:08.900 [main] INFO  o.s.b.w.e.n.NettyWebServer - [start,111] - Netty started on port 19090
+20:01:09.170 [main] INFO  c.a.n.client.naming - [initNamespaceForNaming,62] - initializer namespace from ans.namespace attribute : null
+20:01:09.170 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$0,66] - initializer namespace from ALIBABA_ALIWARE_NAMESPACE attribute :null
+20:01:09.170 [main] INFO  c.a.n.client.naming - [lambda$initNamespaceForNaming$1,73] - initializer namespace from namespace attribute :null
+20:01:09.175 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+20:01:09.175 [main] INFO  c.a.n.p.a.s.c.ClientAuthPluginManager - [init,56] - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+20:01:09.177 [main] INFO  c.a.n.c.r.client - [lambda$createClient$0,108] - [RpcClientFactory] create a new rpc client of f85c1409-808e-4780-a0f0-911bc13200a8
+20:01:09.180 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] RpcClient init, ServerListFactory = com.alibaba.nacos.client.naming.core.ServerListManager
+20:01:09.180 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Registry connection listener to current client:com.alibaba.nacos.client.naming.remote.gprc.redo.NamingGrpcRedoService
+20:01:09.180 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Register server push request handler:com.alibaba.nacos.client.naming.remote.gprc.NamingPushRequestHandler
+20:01:09.180 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Try to connect to server on start up, server: {serverIp = 'localhost', server main port = 18848}
+20:01:09.181 [main] INFO  c.a.n.c.r.c.g.GrpcClient - [createNewManagedChannel,182] - grpc client connection server:localhost ip,serverPort:19848,grpcTslConfig:{"sslProvider":"OPENSSL","enableTls":false,"mutualAuthEnable":false,"trustAll":false}
+20:01:09.307 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Success to connect to server [localhost:18848] on start up, connectionId = 1737028869188_172.17.0.1_36242
+20:01:09.308 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+20:01:09.308 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Notify connected event to listeners.
+20:01:09.308 [main] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda$596/0x000002a8494d1ad0
+20:01:09.308 [com.alibaba.nacos.client.remote.worker] INFO  c.a.n.client.naming - [onConnected,78] - Grpc connection connect
+20:01:09.309 [main] INFO  c.a.n.client.naming - [registerService,121] - [REGISTER-SERVICE] da8d4d81-7ddb-4bbe-b333-6566b0cc1305 registering service oj-gateway with instance Instance{instanceId='null', ip='192.168.18.3', port=19090, weight=1.0, healthy=true, enabled=true, ephemeral=true, clusterName='DEFAULT', serviceName='null', metadata={IPv6=[2408:8213:9038:6470:6a94:48b3:dc7a:9cac], preserved.register.source=SPRING_CLOUD}}
+20:01:09.323 [main] INFO  c.a.c.n.r.NacosServiceRegistry - [register,76] - nacos registry, DEFAULT_GROUP oj-gateway 192.168.18.3:19090 register finished
+20:01:09.362 [main] INFO  c.a.g.ApexOJGatewayApplication - [logStarted,57] - Started ApexOJGatewayApplication in 4.229 seconds (process running for 4.797)
+20:01:09.365 [main] INFO  c.a.n.c.c.i.CacheData - [<clinit>,67] - nacos.cache.data.init.snapshot = true 
+20:01:09.365 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway-local.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+20:01:09.370 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP, cnt=1
+20:01:09.370 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway-local.yaml, group=DEFAULT_GROUP
+20:01:09.371 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+20:01:09.371 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway, group=DEFAULT_GROUP, cnt=1
+20:01:09.371 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway, group=DEFAULT_GROUP
+20:01:09.371 [main] INFO  c.a.n.c.c.i.ClientWorker - [addCacheDataIfAbsent,380] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [subscribe] oj-gateway.yaml+DEFAULT_GROUP+da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+20:01:09.371 [main] INFO  c.a.n.c.c.i.CacheData - [addListener,197] - [fixed-da8d4d81-7ddb-4bbe-b333-6566b0cc1305-localhost_18848] [add-listener] ok, tenant=da8d4d81-7ddb-4bbe-b333-6566b0cc1305, dataId=oj-gateway.yaml, group=DEFAULT_GROUP, cnt=1
+20:01:09.371 [main] INFO  c.a.c.n.r.NacosContextRefresher - [registerNacosListener,129] - [Nacos Config] Listening config: dataId=oj-gateway.yaml, group=DEFAULT_GROUP
+20:01:22.110 [boundedElastic-1] INFO  c.a.n.client.naming - [subscribe,167] - [SUBSCRIBE-SERVICE] service:oj-system, group:DEFAULT_GROUP, clusters: 
+20:01:22.123 [boundedElastic-1] INFO  c.a.n.client.naming - [isChangedServiceInfo,184] - init new ips(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000}]
+20:01:22.124 [boundedElastic-1] INFO  c.a.n.client.naming - [processServiceInfo,169] - current ips:(1) service: DEFAULT_GROUP@@oj-system -> [{"ip":"192.168.18.3","port":19201,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"DEFAULT","serviceName":"DEFAULT_GROUP@@oj-system","metadata":{"preserved.register.source":"SPRING_CLOUD","IPv6":"[2408:8213:9038:6470:6a94:48b3:dc7a:9cac]"},"ipDeleteTimeout":30000,"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000}]
+20:01:22.696 [nacos-grpc-client-executor-localhost-10] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Receive server push request, request = NotifySubscriberRequest, requestId = 72
+20:01:22.696 [nacos-grpc-client-executor-localhost-10] INFO  c.a.n.c.r.client - [printIfInfoEnabled,63] - [f85c1409-808e-4780-a0f0-911bc13200a8] Ack server push request, request = NotifySubscriberRequest, requestId = 72

@@ -4,10 +4,12 @@ import com.apexcode.system.domain.sysuser.dto.ValidationDTO;
 import com.apexcode.system.test.service.ITestService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -31,8 +33,13 @@ public class TestController {
     }
 
     @RequestMapping("/validation")
-    public String validation(ValidationDTO validationDTO){
+    public String validation(@Validated ValidationDTO validationDTO){
 
-        return "参数注解";
+        return "参数注解成功!";
+    }
+
+    public static void main(String[] args) {
+        LocalDate localDate = LocalDate.of(2020, 1, 1);
+        System.out.println(localDate);
     }
 }
