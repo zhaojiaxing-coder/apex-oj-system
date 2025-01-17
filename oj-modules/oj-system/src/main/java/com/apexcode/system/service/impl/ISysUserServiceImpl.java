@@ -65,9 +65,11 @@ public class ISysUserServiceImpl implements ISysUserService {
     public int add(SysUserSaveDTO sysUserSaveDTO) {
         List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
                 .eq(SysUser::getUserAccount, sysUserSaveDTO.getUserAccount()));
+
         if (CollectionUtil.isNotEmpty(sysUserList)) {
             throw new ServiceException(ResultCode.AILED_USER_EXISTS);
         }
+
         SysUser sysUser = new SysUser();
         sysUser.setUserAccount(sysUserSaveDTO.getUserAccount());
         sysUser.setPassword(BCryptUtils.encryptPassword(sysUserSaveDTO.getPassword()));
