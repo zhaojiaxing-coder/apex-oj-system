@@ -21,6 +21,8 @@ public class SysUser extends BaseEntity {
 
     private String password;
 
+    private String nickName;
+
 
     public static void main(String[] args) {
         SysUser sysUser = new SysUser();

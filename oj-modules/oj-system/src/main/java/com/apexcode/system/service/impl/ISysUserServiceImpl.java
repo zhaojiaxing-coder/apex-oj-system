@@ -2,6 +2,7 @@ package com.apexcode.system.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.constants.Constants;
+import com.apexcode.common.core.domain.LoginUser;
 import com.apexcode.common.core.domain.R;
 
 import com.apexcode.common.core.domain.vo.LoginUserVO;
@@ -40,14 +41,14 @@ public class ISysUserServiceImpl implements ISysUserService {
     public R<String> login(String userAccount, String password) {
         LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
         SysUser sysUser = sysUserMapper.selectOne(queryWrapper
-                .select(SysUser::getUserId, SysUser::getPassword)
+                .select(SysUser::getUserId, SysUser::getPassword, SysUser::getNickName)
                 .eq(SysUser::getUserAccount, userAccount));
         if (sysUser == null) {
             return R.fail(ResultCode.FAILED_USER_NOT_EXISTS);
         }
         if (BCryptUtils.matchesPassword(password, sysUser.getPassword())) {
             return R.ok(tokenService.createToken(sysUser.getUserId(),
-                    secret, UserIdentity.ADMIN.getValue()));
+                    secret, UserIdentity.ADMIN.getValue(), sysUser.getNickName()));
         }
         return R.fail(ResultCode.FAILED_LOGIN);
     }
@@ -59,7 +60,13 @@ public class ISysUserServiceImpl implements ISysUserService {
 
     @Override
     public R<LoginUserVO> info(String token) {
-        return null;
+        LoginUser loginUser = tokenService.getLoginUser(token, secret);
+        if (loginUser == null){
+            return R.fail();
+        }
+        LoginUserVO loginUserVO = new LoginUserVO();
+        loginUserVO.setNickName(loginUser.getNickName());
+        return R.ok(loginUserVO);
     }
 
     @Override
