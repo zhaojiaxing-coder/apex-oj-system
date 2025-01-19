@@ -30,7 +30,7 @@ public class BCryptUtils {
     }
 
     public static void main(String[] args) {
-        System.out.println(encryptPassword("123456"));
-        System.out.println(matchesPassword("123456", "$2a$10$bGZIGbaiDTM4TK/Sa1B0Cu7twBtd1peW0sFRPbcjK1vlbhknUXDIK"));
+        System.out.println(encryptPassword("1"));
+        System.out.println(matchesPassword("1", "$2a$10$UjH2yyuw0w1fOXRGMpStxuiqDcRtJNU3XMyyF2BJUwaJ31OZM9hyu"));
     }
 }

@@ -1,7 +1,7 @@
 package com.apexcode.system.service;
 
 import com.apexcode.common.core.domain.R;
-import com.apexcode.system.domain.sysuser.dto.LoginDTO;
+import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 
 public interface ISysUserService {
@@ -10,7 +10,7 @@ public interface ISysUserService {
 
     boolean logout(String token);
 
-//    R<LoginUserVO> info(String token);
+    R<LoginUserVO> info(String token);
 
     int add(SysUserSaveDTO sysUserSaveDTO);
 

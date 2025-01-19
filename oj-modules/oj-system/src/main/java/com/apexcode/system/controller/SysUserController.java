@@ -1,7 +1,9 @@
 package com.apexcode.system.controller;
 
+import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
+import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.domain.sysuser.vo.SysUserVO;
@@ -73,5 +75,9 @@ public class SysUserController extends BaseController {
         return null;
     }
 
+    @GetMapping("/info")
+    public R<LoginUserVO> info(@RequestHeader(HttpConstants.AUTHENTICATION) String token){
+        return sysUserService.info(token);
+    }
 
 }

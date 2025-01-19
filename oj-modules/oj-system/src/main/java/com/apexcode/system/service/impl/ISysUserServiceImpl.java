@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.domain.R;
 
+import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.security.exception.ServiceException;
@@ -56,10 +57,10 @@ public class ISysUserServiceImpl implements ISysUserService {
         return false;
     }
 
-//    @Override
-//    public R<LoginUserVO> info(String token) {
-//        return null;
-//    }
+    @Override
+    public R<LoginUserVO> info(String token) {
+        return null;
+    }
 
     @Override
     public int add(SysUserSaveDTO sysUserSaveDTO) {
