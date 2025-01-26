@@ -1,4 +1,4 @@
-package com.apexcode.system.controller;
+package com.apexcode.system.controller.sysuser;
 
 import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.controller.BaseController;

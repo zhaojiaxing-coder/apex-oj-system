@@ -1,4 +1,4 @@
-package com.apexcode.system.controller;
+package com.apexcode.system.controller.question;
 
 /**
  * @ClassName QuestionController
