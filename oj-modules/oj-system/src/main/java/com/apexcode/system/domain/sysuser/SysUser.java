@@ -23,12 +23,4 @@ public class SysUser extends BaseEntity {
 
     private String nickName;
 
-
-    public static void main(String[] args) {
-        SysUser sysUser = new SysUser();
-        sysUser.setUserAccount("123");
-        System.out.println(sysUser.getUserAccount());
-        System.out.println(sysUser);
-    }
-
 }
