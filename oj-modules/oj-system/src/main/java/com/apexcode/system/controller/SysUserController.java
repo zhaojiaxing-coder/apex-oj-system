@@ -18,6 +18,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * @ClassName QuestionController
+ * @Description 系统用户功能
+ * @Author ZJX
+ * @Date 2025/1/26 17:28
+ * @Version 1.0
+ **/
+
 @RestController
 @RequestMapping("/sysUser")
 @Tag(name = "管理员接口")
