@@ -7,7 +7,7 @@ import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.system.domain.sysuser.dto.LoginDTO;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.domain.sysuser.vo.SysUserVO;
-import com.apexcode.system.mapper.SysUserMapper;
+import com.apexcode.system.mapper.sysuser.SysUserMapper;
 import com.apexcode.system.service.sysuser.ISysUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

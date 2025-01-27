@@ -12,7 +12,7 @@ import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.security.service.TokenService;
 import com.apexcode.system.domain.sysuser.SysUser;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
-import com.apexcode.system.mapper.SysUserMapper;
+import com.apexcode.system.mapper.sysuser.SysUserMapper;
 import com.apexcode.system.service.sysuser.ISysUserService;
 import com.apexcode.system.utils.BCryptUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;

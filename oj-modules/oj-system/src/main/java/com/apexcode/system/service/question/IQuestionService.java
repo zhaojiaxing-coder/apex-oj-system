@@ -1,5 +1,10 @@
 package com.apexcode.system.service.question;
 
+import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
+import com.apexcode.system.domain.question.vo.QuestionVO;
+
+import java.util.List;
+
 /**
  * @ClassName IQuestionService
  * @Description
@@ -7,5 +12,6 @@ package com.apexcode.system.service.question;
  * @Date 2025/1/27 10:31
  * @Version 1.0
  **/
-public class IQuestionService {
+public interface IQuestionService {
+    List<QuestionVO> list(QuestionQueryDTO questionQueryDTO);
 }
