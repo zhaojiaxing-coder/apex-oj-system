@@ -1,4 +1,4 @@
-package com.apexcode.system.service;
+package com.apexcode.system.service.sysuser;
 
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.vo.LoginUserVO;

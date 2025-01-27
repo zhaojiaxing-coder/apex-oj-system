@@ -1,4 +1,4 @@
-package com.apexcode.system.service.impl;
+package com.apexcode.system.service.sysuser.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.constants.Constants;
@@ -13,7 +13,7 @@ import com.apexcode.common.security.service.TokenService;
 import com.apexcode.system.domain.sysuser.SysUser;
 import com.apexcode.system.domain.sysuser.dto.SysUserSaveDTO;
 import com.apexcode.system.mapper.SysUserMapper;
-import com.apexcode.system.service.ISysUserService;
+import com.apexcode.system.service.sysuser.ISysUserService;
 import com.apexcode.system.utils.BCryptUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;

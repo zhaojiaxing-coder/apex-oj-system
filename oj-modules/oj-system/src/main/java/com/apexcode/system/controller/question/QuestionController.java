@@ -1,5 +1,13 @@
 package com.apexcode.system.controller.question;
 
+import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
+import com.apexcode.system.service.question.IQuestionService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 /**
  * @ClassName QuestionController
  * @Description 题目功能
@@ -7,5 +15,19 @@ package com.apexcode.system.controller.question;
  * @Date 2025/1/26 17:28
  * @Version 1.0
  **/
+
+@RestController
+@RequestMapping("/question")
+@Tag(name = "题目管理接口")
 public class QuestionController {
+
+    @Autowired
+    private IQuestionService questionService;
+
+
+    @GetMapping("/list")
+    public TableDataInfo list(QuestionQueryDTO questionQueryDTO) {
+        return getTableDataInfo(questionService.list(questionQueryDTO));
+    }
+
 }
