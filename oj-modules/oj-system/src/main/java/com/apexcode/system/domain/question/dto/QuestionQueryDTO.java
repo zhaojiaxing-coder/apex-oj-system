@@ -14,7 +14,7 @@ public class QuestionQueryDTO  {
 
     private String title;
 
-    private Integer pageSize = 10; // 数据
+    private String excludeIdStr;
 
-    private Integer pageNum = 1; // 第几页
+    private Set<Long> excludeIdSet;
 }
