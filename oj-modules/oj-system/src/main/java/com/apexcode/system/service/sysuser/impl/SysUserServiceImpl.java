@@ -27,7 +27,7 @@ import java.util.List;
 
 @Service
 @RefreshScope
-public class ISysUserServiceImpl implements ISysUserService {
+public class SysUserServiceImpl implements ISysUserService {
     @Value("${jwt.secret}")
     private String secret;
 

@@ -13,7 +13,7 @@ import java.util.List;
  * @Date 2025/1/27 10:34
  * @Version 1.0
  **/
-public class IQuestionServiceImpl implements IQuestionService {
+public class QuestionServiceImpl implements IQuestionService {
     @Override
     public List<QuestionVO> list(QuestionQueryDTO questionQueryDTO) {
         return List.of();
