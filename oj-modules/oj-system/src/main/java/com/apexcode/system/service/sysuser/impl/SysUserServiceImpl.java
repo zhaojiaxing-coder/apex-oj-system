@@ -1,7 +1,9 @@
 package com.apexcode.system.service.sysuser.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.apexcode.common.core.constants.Constants;
+import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.domain.LoginUser;
 import com.apexcode.common.core.domain.R;
 
@@ -55,7 +57,10 @@ public class SysUserServiceImpl implements ISysUserService {
 
     @Override
     public boolean logout(String token) {
-        return false;
+        if (StrUtil.isNotEmpty(token) && token.startsWith(HttpConstants.PREFIX)) {
+            token = token.replaceFirst(HttpConstants.PREFIX, StrUtil.EMPTY);
+        }
+        return tokenService.deleteLoginUser(token, secret);
     }
 
     @Override

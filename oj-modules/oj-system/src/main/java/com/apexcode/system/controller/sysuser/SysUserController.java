@@ -35,9 +35,6 @@ public class SysUserController extends BaseController {
     private ISysUserService sysUserService;
 
 
-    @Autowired
-    private SysUserMapper sysUserMapper;
-
     @PostMapping("/login")
     @Operation(summary = "管理员登录", description = "根据账号密码进行管理员登录")
     @ApiResponse(responseCode = "1000", description = "操作成功")
@@ -46,6 +43,12 @@ public class SysUserController extends BaseController {
     @ApiResponse(responseCode = "3103", description = "用户名或密码错误")
     public R<String> login(@RequestBody LoginDTO loginDTO) {
         return sysUserService.login(loginDTO.getUserAccount(), loginDTO.getPassword());
+    }
+
+
+    @DeleteMapping("/logout")
+    public R<Void> logout(@RequestHeader(HttpConstants.AUTHENTICATION) String token){
+         return toR(sysUserService.logout(token));
     }
 
 

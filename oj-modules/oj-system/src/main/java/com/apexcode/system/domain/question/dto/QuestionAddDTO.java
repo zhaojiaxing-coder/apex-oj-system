@@ -1,11 +1,12 @@
 package com.apexcode.system.domain.question.dto;
 
+import com.apexcode.common.core.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class QuestionAddDTO {
+public class QuestionAddDTO  {
 
     private String title;
 
