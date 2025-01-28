@@ -1,5 +1,6 @@
 package com.apexcode.system.controller.question;
 
+import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
 import com.apexcode.system.service.question.IQuestionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,7 +24,6 @@ public class QuestionController {
 
     @Autowired
     private IQuestionService questionService;
-
 
     @GetMapping("/list")
     public TableDataInfo list(QuestionQueryDTO questionQueryDTO) {
