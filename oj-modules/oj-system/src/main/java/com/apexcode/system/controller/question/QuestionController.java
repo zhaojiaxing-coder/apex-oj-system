@@ -1,5 +1,6 @@
 package com.apexcode.system.controller.question;
 
+import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
 import com.apexcode.system.service.question.IQuestionService;
@@ -20,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/question")
 @Tag(name = "题目管理接口")
-public class QuestionController {
+public class QuestionController extends BaseController {
 
     @Autowired
     private IQuestionService questionService;

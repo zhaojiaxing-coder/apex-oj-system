@@ -32,14 +32,14 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public List<QuestionVO> list(QuestionQueryDTO questionQueryDTO) {
-        String excludeIdStr = questionQueryDTO.getExcludeIdStr();
-        if (StrUtil.isNotEmpty(excludeIdStr)) {
-            String[] excludeIdArr = excludeIdStr.split(Constants.SPLIT_SEM);
-            Set<Long> excludeIdSet = Arrays.stream(excludeIdArr)
-                    .map(Long::valueOf)
-                    .collect(Collectors.toSet());
-            questionQueryDTO.setExcludeIdSet(excludeIdSet);
-        }
+//        String excludeIdStr = questionQueryDTO.getExcludeIdStr();
+//        if (StrUtil.isNotEmpty(excludeIdStr)) {
+//            String[] excludeIdArr = excludeIdStr.split(Constants.SPLIT_SEM);
+//            Set<Long> excludeIdSet = Arrays.stream(excludeIdArr)
+//                    .map(Long::valueOf)
+//                    .collect(Collectors.toSet());
+//            questionQueryDTO.setExcludeIdSet(excludeIdSet);
+//        }
         PageHelper.startPage(questionQueryDTO.getPageNum(), questionQueryDTO.getPageSize());
         return questionMapper.selectQuestionList(questionQueryDTO);
     }
