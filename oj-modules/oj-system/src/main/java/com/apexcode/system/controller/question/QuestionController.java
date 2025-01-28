@@ -31,9 +31,9 @@ public class QuestionController extends BaseController {
         return getTableDataInfo(questionService.list(questionQueryDTO));
     }
 
-    @PostMapping("/add")
-    public R<Void> add(@RequestBody QuestionAddDTO questionAddDTO) {
-        return toR(questionService.add(questionAddDTO));
-    }
+//    @PostMapping("/add")
+//    public R<Void> add(@RequestBody QuestionAddDTO questionAddDTO) {
+//        return toR(questionService.add(questionAddDTO));
+//    }
 
 }
