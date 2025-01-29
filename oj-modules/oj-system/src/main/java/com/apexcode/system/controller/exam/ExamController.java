@@ -29,8 +29,8 @@ public class ExamController extends BaseController {
         return getTableDataInfo(examService.list(examQueryDTO));
     }
 
-//    @PostMapping("/add")
-//    public R<Void> add(@RequestBody ExamAddDTO examAddDTO){
-//        examService
-//    }
+    @PostMapping("/add")
+    public R<Void> add(@RequestBody ExamAddDTO examAddDTO){
+        return toR(examService.add(examAddDTO));
+    }
 }

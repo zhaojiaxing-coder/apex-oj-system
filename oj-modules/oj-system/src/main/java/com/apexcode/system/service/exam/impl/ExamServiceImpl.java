@@ -1,5 +1,8 @@
 package com.apexcode.system.service.exam.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.apexcode.system.domain.exam.Exam;
+import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.domain.exam.vo.ExamVO;
 import com.apexcode.system.mapper.exam.ExamMapper;
@@ -27,5 +30,12 @@ public class ExamServiceImpl implements IExamService {
     public List<ExamVO> list(ExamQueryDTO examQueryDTO) {
         PageHelper.startPage(examQueryDTO.getPageNum(), examQueryDTO.getPageSize());
         return examMapper.selectExamList(examQueryDTO);
+    }
+
+    @Override
+    public int add(ExamAddDTO examAddDTO) {
+        Exam exam = new Exam();
+        BeanUtil.copyProperties(examAddDTO, exam);
+       return examMapper.insert(exam);
     }
 }
