@@ -3,6 +3,7 @@ package com.apexcode.system.service.question;
 import com.apexcode.system.domain.question.dto.QuestionAddDTO;
 import com.apexcode.system.domain.question.dto.QuestionEditDTO;
 import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
+import com.apexcode.system.domain.question.vo.QuestionDetailVO;
 import com.apexcode.system.domain.question.vo.QuestionVO;
 
 import java.util.List;
@@ -20,4 +21,6 @@ public interface IQuestionService {
     int add(QuestionAddDTO questionAddDTO);
 
     int edit(QuestionEditDTO questionEditDTO);
+
+    QuestionDetailVO detail(Long questionId);
 }

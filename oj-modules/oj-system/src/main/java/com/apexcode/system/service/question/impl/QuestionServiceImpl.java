@@ -10,6 +10,7 @@ import com.apexcode.system.domain.question.Question;
 import com.apexcode.system.domain.question.dto.QuestionAddDTO;
 import com.apexcode.system.domain.question.dto.QuestionEditDTO;
 import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
+import com.apexcode.system.domain.question.vo.QuestionDetailVO;
 import com.apexcode.system.domain.question.vo.QuestionVO;
 import com.apexcode.system.mapper.question.QuestionMapper;
 import com.apexcode.system.service.question.IQuestionService;
@@ -75,6 +76,17 @@ public class QuestionServiceImpl implements IQuestionService {
     }
 
     @Override
+    public QuestionDetailVO detail(Long questionId) {
+        Question question = questionMapper.selectById(questionId);
+        if (question == null) {
+            throw new ServiceException(ResultCode.FAILED_NOT_EXISTS);
+        }
+        QuestionDetailVO questionDetailVO = new QuestionDetailVO();
+        BeanUtil.copyProperties(question, questionDetailVO);
+        return questionDetailVO;
+    }
+
+    @Override
     public int edit(QuestionEditDTO questionEditDTO) {
         Question oldQuestion = questionMapper.selectById(questionEditDTO.getQuestionId());
         if (oldQuestion == null) {
@@ -93,4 +105,5 @@ public class QuestionServiceImpl implements IQuestionService {
 //        questionRepository.save(questionES);
         return questionMapper.updateById(oldQuestion);
     }
+
 }
