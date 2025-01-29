@@ -46,6 +46,12 @@ public class SysUserController extends BaseController {
     }
 
 
+    /*
+    R<Void> 适用于无需返回数据但需要携带状态码和消息的场景，确保 API 结构统一，便于前端解析和处理。
+    常用于删除、退出登录等操作，提供成功或失败的反馈，避免 void 方法无法传递状态信息的问题。
+     */
+
+
     @DeleteMapping("/logout")
     public R<Void> logout(@RequestHeader(HttpConstants.AUTHENTICATION) String token){
          return toR(sysUserService.logout(token));
