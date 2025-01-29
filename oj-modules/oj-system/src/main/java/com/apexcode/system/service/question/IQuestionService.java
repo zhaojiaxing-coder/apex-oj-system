@@ -19,6 +19,5 @@ public interface IQuestionService {
 
     int add(QuestionAddDTO questionAddDTO);
 
-
     int edit(QuestionEditDTO questionEditDTO);
 }
