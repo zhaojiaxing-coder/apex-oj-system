@@ -1,5 +1,6 @@
 package com.apexcode.common.security.service;
 
+//  Ctrl + Alt + M 提取成公共代码
 
 import cn.hutool.core.lang.UUID;
 
