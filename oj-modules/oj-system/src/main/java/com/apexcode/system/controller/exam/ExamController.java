@@ -1,13 +1,13 @@
 package com.apexcode.system.controller.exam;
 
 import com.apexcode.common.core.controller.BaseController;
+import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
+import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.service.exam.IExamService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @ClassName ExamController
@@ -27,5 +27,10 @@ public class ExamController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(ExamQueryDTO examQueryDTO){
         return getTableDataInfo(examService.list(examQueryDTO));
+    }
+
+    @PostMapping("/add")
+    public R<Void> add(@RequestBody ExamAddDTO examAddDTO){
+        examService
     }
 }
