@@ -86,6 +86,7 @@ public class QuestionServiceImpl implements IQuestionService {
         return questionDetailVO;
     }
 
+
     @Override
     public int edit(QuestionEditDTO questionEditDTO) {
         Question oldQuestion = questionMapper.selectById(questionEditDTO.getQuestionId());
@@ -104,6 +105,15 @@ public class QuestionServiceImpl implements IQuestionService {
 //        BeanUtil.copyProperties(oldQuestion, questionES);
 //        questionRepository.save(questionES);
         return questionMapper.updateById(oldQuestion);
+    }
+
+    @Override
+    public int delete(Long questionId) {
+        Question question = questionMapper.selectById(questionId);
+        if (question == null){
+            throw new ServiceException(ResultCode.FAILED_NOT_EXISTS);
+        }
+        return questionMapper.deleteById(questionId);
     }
 
 }

@@ -23,4 +23,7 @@ public interface IQuestionService {
     int edit(QuestionEditDTO questionEditDTO);
 
     QuestionDetailVO detail(Long questionId);
+
+    int delete(Long questionId);
+
 }
