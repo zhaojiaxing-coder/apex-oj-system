@@ -4,6 +4,7 @@ import com.apexcode.common.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,6 +15,7 @@ public class Question extends BaseEntity {
 
     @TableId(type = IdType.ASSIGN_ID)
     private Long questionId;
+
 
     private String title;
 
