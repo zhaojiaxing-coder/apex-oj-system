@@ -16,7 +16,6 @@ public class Question extends BaseEntity {
     @TableId(type = IdType.ASSIGN_ID)
     private Long questionId;
 
-
     private String title;
 
     private Integer difficulty;
