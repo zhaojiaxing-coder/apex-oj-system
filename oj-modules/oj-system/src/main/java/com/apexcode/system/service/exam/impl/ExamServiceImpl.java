@@ -6,6 +6,7 @@ import com.apexcode.system.mapper.exam.ExamMapper;
 import com.apexcode.system.service.exam.IExamService;
 import com.github.pagehelper.PageHelper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ import java.util.List;
  * @Date 2025/1/29 17:01
  * @Version 1.0
  **/
+@Service
 public class ExamServiceImpl implements IExamService {
 
     @Autowired
