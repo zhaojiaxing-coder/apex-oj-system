@@ -13,7 +13,7 @@ public class ExamQueryDTO extends PageQueryDTO {
 
     private String title;
 
-    private String startTime;
+    private LocalDateTime startTime;
 
     private String endTime;
 }
