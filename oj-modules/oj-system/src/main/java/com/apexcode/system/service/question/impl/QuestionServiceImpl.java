@@ -8,6 +8,7 @@ import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.system.domain.question.Question;
 import com.apexcode.system.domain.question.dto.QuestionAddDTO;
+import com.apexcode.system.domain.question.dto.QuestionEditDTO;
 import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
 import com.apexcode.system.domain.question.vo.QuestionVO;
 import com.apexcode.system.mapper.question.QuestionMapper;
@@ -71,5 +72,25 @@ public class QuestionServiceImpl implements IQuestionService {
 //        questionRepository.save(questionES);
 //        questionCacheManager.addCache(question.getQuestionId());
 //        return true;
+    }
+
+    @Override
+    public int edit(QuestionEditDTO questionEditDTO) {
+        Question oldQuestion = questionMapper.selectById(questionEditDTO.getQuestionId());
+        if (oldQuestion == null) {
+            throw new ServiceException(ResultCode.FAILED_NOT_EXISTS);
+        }
+        oldQuestion.setTitle(questionEditDTO.getTitle());
+        oldQuestion.setDifficulty(questionEditDTO.getDifficulty());
+        oldQuestion.setTimeLimit(questionEditDTO.getTimeLimit());
+        oldQuestion.setSpaceLimit(questionEditDTO.getSpaceLimit());
+        oldQuestion.setContent(questionEditDTO.getContent());
+        oldQuestion.setQuestionCase(questionEditDTO.getQuestionCase());
+        oldQuestion.setDefaultCode(questionEditDTO.getDefaultCode());
+        oldQuestion.setMainFuc(questionEditDTO.getMainFuc());
+//        QuestionES questionES = new QuestionES();
+//        BeanUtil.copyProperties(oldQuestion, questionES);
+//        questionRepository.save(questionES);
+        return questionMapper.updateById(oldQuestion);
     }
 }

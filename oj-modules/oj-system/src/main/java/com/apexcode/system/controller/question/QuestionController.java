@@ -4,6 +4,7 @@ import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.system.domain.question.dto.QuestionAddDTO;
+import com.apexcode.system.domain.question.dto.QuestionEditDTO;
 import com.apexcode.system.domain.question.dto.QuestionQueryDTO;
 import com.apexcode.system.service.question.IQuestionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,4 +37,8 @@ public class QuestionController extends BaseController {
         return toR(questionService.add(questionAddDTO));
     }
 
+    @PutMapping("/edit")
+    public R<Void> edit(@RequestBody QuestionEditDTO questionEditDTO){
+        return toR(questionService.edit(questionEditDTO));
+    }
 }
