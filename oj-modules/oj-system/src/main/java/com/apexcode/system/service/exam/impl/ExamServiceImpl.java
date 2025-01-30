@@ -70,7 +70,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
     @Override
     public boolean questionAdd(ExamQuestionAddDTO examQuestionAddDTO) {
         Exam exam = examMapper.selectById(examQuestionAddDTO.getExamId());
-        checkExam(exam);
+        validateExamStartTime(exam);
         if (Constants.TRUE.equals(exam.getStatus())) {
             throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
         }
@@ -90,7 +90,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
     @Override
     public int questionDelete(Long examId, Long questionId) {
         Exam exam = getExam(examId);
-        checkExam(exam);
+        validateExamStartTime(exam);
         if (Constants.TRUE.equals(exam.getStatus())) {
             throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
         }
@@ -121,7 +121,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
             throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
         }
 
-        checkExam(exam);
+        validateExamStartTime(exam);
         checkExamSaveParams(examEditDTO, examEditDTO.getExamId());
         exam.setTitle(examEditDTO.getTitle());
         exam.setStartTime(examEditDTO.getStartTime());
@@ -135,7 +135,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         if (Constants.TRUE.equals(exam.getStatus())) {
             throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
         }
-        checkExam(exam);
+
+        validateExamStartTime(exam);
         examQuestionMapper.delete(new LambdaQueryWrapper<ExamQuestion>().eq(ExamQuestion::getExamId, examId));
         return examMapper.deleteById(exam);
     }
@@ -148,7 +149,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
      * @param exam 需要检查的竞赛对象
      * @throws ServiceException 如果竞赛已开始
      */
-    private void checkExam(Exam exam) {
+    private void validateExamStartTime(Exam exam) {
         if (exam.getStartTime().isBefore(LocalDateTime.now())) {
             throw new ServiceException(ResultCode.EXAM_STARTED);
         }
