@@ -6,6 +6,7 @@ import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.system.domain.exam.Exam;
+import com.apexcode.system.domain.exam.ExamQuestion;
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
@@ -16,11 +17,13 @@ import com.apexcode.system.mapper.exam.ExamQuestionMapper;
 import com.apexcode.system.mapper.question.QuestionMapper;
 import com.apexcode.system.service.exam.IExamService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.pagehelper.PageHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -32,7 +35,7 @@ import java.util.Set;
  * @Version 1.0
  **/
 @Service
-public class ExamServiceImpl implements IExamService {
+public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestion> implements IExamService {
 
     @Autowired
     private ExamMapper examMapper;
@@ -74,21 +77,49 @@ public class ExamServiceImpl implements IExamService {
     @Override
     public boolean questionAdd(ExamQuestionAddDTO examQuestionAddDTO) {
         Exam exam = examMapper.selectById(examQuestionAddDTO.getExamId());
-
-
         checkExam(exam);
         if (Constants.TRUE.equals(exam.getStatus())) {
             throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
         }
+
         Set<Long> questionIdSet = examQuestionAddDTO.getQuestionIdSet();
         if (CollectionUtil.isEmpty(questionIdSet)) {
             return true;
         }
+
         List<Question> questionList = questionMapper.selectBatchIds(questionIdSet);
         if (CollectionUtil.isEmpty(questionList) || questionList.size() < questionIdSet.size()) {
             throw new ServiceException(ResultCode.EXAM_QUESTION_NOT_EXISTS);
         }
         return saveExamQuestion(exam, questionIdSet);
+    }
+
+    private void checkExam(Exam exam) {
+        if (exam.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new ServiceException(ResultCode.EXAM_STARTED);
+        }
+    }
+
+
+    private boolean saveExamQuestion(Exam exam, Set<Long> questionIdSet) {
+        int num = 1;
+        List<ExamQuestion> examQuestionList = new ArrayList<>();
+        for (Long questionId : questionIdSet) {
+            ExamQuestion examQuestion = new ExamQuestion();
+            examQuestion.setExamId(exam.getExamId());
+            examQuestion.setQuestionId(questionId);
+            examQuestion.setQuestionOrder(num++);
+            examQuestionList.add(examQuestion);
+        }
+        return saveBatch(examQuestionList);
+    }
+
+    private Exam getExam(Long examId) {
+        Exam exam = examMapper.selectById(examId);
+        if (exam == null) {
+            throw new ServiceException(ResultCode.FAILED_NOT_EXISTS);
+        }
+        return exam;
     }
 
 

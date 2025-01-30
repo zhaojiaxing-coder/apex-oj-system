@@ -10,4 +10,5 @@ import java.util.List;
 public interface ExamQuestionMapper extends BaseMapper<ExamQuestion> {
 
     List<QuestionVO> selectExamQuestionList(Long examId);
+
 }
