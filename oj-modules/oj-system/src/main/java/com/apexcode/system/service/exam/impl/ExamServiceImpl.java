@@ -8,6 +8,7 @@ import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.system.domain.exam.Exam;
 import com.apexcode.system.domain.exam.ExamQuestion;
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
+import com.apexcode.system.domain.exam.dto.ExamEditDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
 import com.apexcode.system.domain.exam.vo.ExamDetailVO;
@@ -109,6 +110,11 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
 
         examDetailVO.setExamQuestionList(questionVOList);
         return examDetailVO;
+    }
+
+    @Override
+    public void edit(ExamEditDTO examEditDTO) {
+
     }
 
     private void checkExam(Exam exam) {

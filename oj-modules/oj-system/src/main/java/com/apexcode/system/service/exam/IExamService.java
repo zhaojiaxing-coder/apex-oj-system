@@ -1,6 +1,7 @@
 package com.apexcode.system.service.exam;
 
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
+import com.apexcode.system.domain.exam.dto.ExamEditDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
 import com.apexcode.system.domain.exam.vo.ExamDetailVO;
@@ -23,4 +24,7 @@ public interface IExamService {
     boolean questionAdd(ExamQuestionAddDTO examQuestionAddDTO);
 
     ExamDetailVO detail(Long examId);
+
+    void edit(ExamEditDTO examEditDTO);
+
 }

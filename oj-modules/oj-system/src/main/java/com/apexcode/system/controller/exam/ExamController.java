@@ -4,6 +4,7 @@ import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
+import com.apexcode.system.domain.exam.dto.ExamEditDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
 import com.apexcode.system.domain.exam.vo.ExamDetailVO;
@@ -44,5 +45,10 @@ public class ExamController extends BaseController {
     @GetMapping("/detail")
     public R<ExamDetailVO> detail(Long examId){
         return R.ok(examService.detail(examId));
+    }
+
+    @PutMapping("/edit")
+    public R<Void> edit(@RequestBody ExamEditDTO examEditDTO){
+        examService.edit(examEditDTO);
     }
 }
