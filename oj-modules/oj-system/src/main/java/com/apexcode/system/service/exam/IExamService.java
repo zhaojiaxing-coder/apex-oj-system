@@ -25,6 +25,6 @@ public interface IExamService {
 
     ExamDetailVO detail(Long examId);
 
-    void edit(ExamEditDTO examEditDTO);
+    int edit(ExamEditDTO examEditDTO);
 
 }

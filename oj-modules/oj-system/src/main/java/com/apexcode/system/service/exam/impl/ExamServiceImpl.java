@@ -60,17 +60,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         List<Exam> examList = examMapper
                 .selectList(new LambdaQueryWrapper<Exam>().eq(Exam::getTitle, examAddDTO.getTitle()));
 
-        if (CollectionUtil.isNotEmpty(examList)) {
-            throw new ServiceException(ResultCode.FAILED_ALREADY_EXISTS);
-        }
-
-        if (examAddDTO.getStartTime().isBefore(LocalDateTime.now())) {
-            throw new ServiceException(ResultCode.EXAM_START_TIME_BEFORE_CURRENT_TIME);
-        }
-
-        if (examAddDTO.getStartTime().isAfter(examAddDTO.getEndTime())) {
-            throw new ServiceException(ResultCode.EXAM_START_TIME_AFTER_END_TIME);
-        }
+        validateExamRequest(examAddDTO, examList);
 
         Exam exam = new Exam();
         BeanUtil.copyProperties(examAddDTO, exam);
@@ -113,9 +103,18 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
     }
 
     @Override
-    public void edit(ExamEditDTO examEditDTO) {
-        Exam exam = examMapper.selectById(examEditDTO.getExamId());
+    public int edit(ExamEditDTO examEditDTO) {
+        Exam exam = getExam(examEditDTO.getExamId());
+        if (Constants.TRUE.equals(exam.getStatus())) {
+            throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
+        }
 
+        checkExam(exam);
+        checkExamSaveParams(examEditDTO, examEditDTO.getExamId());
+        exam.setTitle(examEditDTO.getTitle());
+        exam.setStartTime(examEditDTO.getStartTime());
+        exam.setEndTime(examEditDTO.getEndTime());
+        return examMapper.updateById(exam);
     }
 
     private void checkExam(Exam exam) {
@@ -126,10 +125,14 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
 
     private void checkExamSaveParams(ExamAddDTO examSaveDTO, Long examId) {
         //1、竞赛标题是否重复进行判断   2、竞赛开始、结束时间进行判断
-        List<Exam> examList = examMapper
-                .selectList(new LambdaQueryWrapper<Exam>()
-                        .eq(Exam::getTitle, examSaveDTO.getTitle())
-                        .ne(examId != null, Exam::getExamId, examId));
+        List<Exam> examList = examMapper.selectList(new LambdaQueryWrapper<Exam>()
+                .eq(Exam::getTitle, examSaveDTO.getTitle())
+                .ne(examId != null, Exam::getExamId, examId));
+
+        validateExamRequest(examSaveDTO, examList);
+    }
+
+    private void validateExamRequest(ExamAddDTO examSaveDTO, List<Exam> examList) {
         if (CollectionUtil.isNotEmpty(examList)) {
             throw new ServiceException(ResultCode.FAILED_ALREADY_EXISTS);
         }
