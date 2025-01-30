@@ -114,6 +114,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
 
     @Override
     public void edit(ExamEditDTO examEditDTO) {
+        Exam exam = examMapper.selectById(examEditDTO.getExamId());
 
     }
 
