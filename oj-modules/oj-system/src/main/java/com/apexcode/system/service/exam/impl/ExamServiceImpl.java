@@ -100,6 +100,22 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         }
     }
 
+    private void checkExamSaveParams(ExamAddDTO examSaveDTO, Long examId) {
+        //1、竞赛标题是否重复进行判断   2、竞赛开始、结束时间进行判断
+        List<Exam> examList = examMapper
+                .selectList(new LambdaQueryWrapper<Exam>()
+                        .eq(Exam::getTitle, examSaveDTO.getTitle())
+                        .ne(examId != null, Exam::getExamId, examId));
+        if (CollectionUtil.isNotEmpty(examList)) {
+            throw new ServiceException(ResultCode.FAILED_ALREADY_EXISTS);
+        }
+        if (examSaveDTO.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new ServiceException(ResultCode.EXAM_START_TIME_BEFORE_CURRENT_TIME);  //竞赛开始时间不能早于当前时间
+        }
+        if (examSaveDTO.getStartTime().isAfter(examSaveDTO.getEndTime())) {
+            throw new ServiceException(ResultCode.EXAM_START_TIME_AFTER_END_TIME);
+        }
+    }
 
     private boolean saveExamQuestion(Exam exam, Set<Long> questionIdSet) {
         int num = 1;
