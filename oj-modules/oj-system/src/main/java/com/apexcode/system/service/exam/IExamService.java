@@ -19,5 +19,5 @@ public interface IExamService {
 
     int add(ExamAddDTO examAddDTO);
 
-    int questionAdd(ExamQuestionAddDTO examQuestionAddDTO);
+    boolean questionAdd(ExamQuestionAddDTO examQuestionAddDTO);
 }
