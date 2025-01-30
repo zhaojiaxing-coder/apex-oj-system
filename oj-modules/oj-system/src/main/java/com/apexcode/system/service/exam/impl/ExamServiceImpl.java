@@ -160,9 +160,11 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         if (CollectionUtil.isNotEmpty(examList)) {
             throw new ServiceException(ResultCode.FAILED_ALREADY_EXISTS);
         }
+
         if (examSaveDTO.getStartTime().isBefore(LocalDateTime.now())) {
             throw new ServiceException(ResultCode.EXAM_START_TIME_BEFORE_CURRENT_TIME);  //竞赛开始时间不能早于当前时间
         }
+
         if (examSaveDTO.getStartTime().isAfter(examSaveDTO.getEndTime())) {
             throw new ServiceException(ResultCode.EXAM_START_TIME_AFTER_END_TIME);
         }

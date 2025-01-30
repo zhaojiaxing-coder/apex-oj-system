@@ -49,6 +49,6 @@ public class ExamController extends BaseController {
 
     @PutMapping("/edit")
     public R<Void> edit(@RequestBody ExamEditDTO examEditDTO){
-        examService.edit(examEditDTO);
+        return toR(examService.edit(examEditDTO));
     }
 }
