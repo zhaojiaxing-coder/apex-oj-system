@@ -1,17 +1,28 @@
 package com.apexcode.system.service.exam.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.apexcode.common.core.constants.Constants;
+import com.apexcode.common.core.enums.ResultCode;
+import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.system.domain.exam.Exam;
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
+import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
 import com.apexcode.system.domain.exam.vo.ExamVO;
+import com.apexcode.system.domain.question.Question;
 import com.apexcode.system.mapper.exam.ExamMapper;
+import com.apexcode.system.mapper.exam.ExamQuestionMapper;
+import com.apexcode.system.mapper.question.QuestionMapper;
 import com.apexcode.system.service.exam.IExamService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.pagehelper.PageHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @ClassName ExamServiceImpl
@@ -26,6 +37,12 @@ public class ExamServiceImpl implements IExamService {
     @Autowired
     private ExamMapper examMapper;
 
+    @Autowired
+    private QuestionMapper questionMapper;
+
+    @Autowired
+    private ExamQuestionMapper examQuestionMapper;
+
     @Override
     public List<ExamVO> list(ExamQueryDTO examQueryDTO) {
         PageHelper.startPage(examQueryDTO.getPageNum(), examQueryDTO.getPageSize());
@@ -34,8 +51,45 @@ public class ExamServiceImpl implements IExamService {
 
     @Override
     public int add(ExamAddDTO examAddDTO) {
+        List<Exam> examList = examMapper
+                .selectList(new LambdaQueryWrapper<Exam>().eq(Exam::getTitle, examAddDTO.getTitle()));
+
+        if (CollectionUtil.isNotEmpty(examList)) {
+            throw new ServiceException(ResultCode.FAILED_ALREADY_EXISTS);
+        }
+
+        if (examAddDTO.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new ServiceException(ResultCode.EXAM_START_TIME_BEFORE_CURRENT_TIME);
+        }
+
+        if (examAddDTO.getStartTime().isAfter(examAddDTO.getEndTime())) {
+            throw new ServiceException(ResultCode.EXAM_START_TIME_AFTER_END_TIME);
+        }
+
         Exam exam = new Exam();
         BeanUtil.copyProperties(examAddDTO, exam);
-       return examMapper.insert(exam);
+        return examMapper.insert(exam);
     }
+
+    @Override
+    public boolean questionAdd(ExamQuestionAddDTO examQuestionAddDTO) {
+        Exam exam = examMapper.selectById(examQuestionAddDTO.getExamId());
+
+
+        checkExam(exam);
+        if (Constants.TRUE.equals(exam.getStatus())) {
+            throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
+        }
+        Set<Long> questionIdSet = examQuestionAddDTO.getQuestionIdSet();
+        if (CollectionUtil.isEmpty(questionIdSet)) {
+            return true;
+        }
+        List<Question> questionList = questionMapper.selectBatchIds(questionIdSet);
+        if (CollectionUtil.isEmpty(questionList) || questionList.size() < questionIdSet.size()) {
+            throw new ServiceException(ResultCode.EXAM_QUESTION_NOT_EXISTS);
+        }
+        return saveExamQuestion(exam, questionIdSet);
+    }
+
+
 }

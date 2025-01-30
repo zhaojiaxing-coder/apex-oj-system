@@ -5,6 +5,7 @@ import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
+import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
 import com.apexcode.system.service.exam.IExamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -32,5 +33,10 @@ public class ExamController extends BaseController {
     @PostMapping("/add")
     public R<Void> add(@RequestBody ExamAddDTO examAddDTO){
         return toR(examService.add(examAddDTO));
+    }
+
+    @PostMapping("/question/add")
+    public R<Void> questionAdd(@RequestBody ExamQuestionAddDTO examQuestionAddDTO) {
+        return toR(examService.questionAdd(examQuestionAddDTO));
     }
 }

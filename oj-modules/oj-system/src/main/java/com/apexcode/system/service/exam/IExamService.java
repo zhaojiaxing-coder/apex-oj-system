@@ -2,6 +2,7 @@ package com.apexcode.system.service.exam;
 
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
+import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
 import com.apexcode.system.domain.exam.vo.ExamVO;
 
 import java.util.List;
@@ -18,4 +19,5 @@ public interface IExamService {
 
     int add(ExamAddDTO examAddDTO);
 
+    int questionAdd(ExamQuestionAddDTO examQuestionAddDTO);
 }
