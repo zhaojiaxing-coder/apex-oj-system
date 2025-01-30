@@ -6,6 +6,7 @@ import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
+import com.apexcode.system.domain.exam.vo.ExamDetailVO;
 import com.apexcode.system.service.exam.IExamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -40,4 +41,8 @@ public class ExamController extends BaseController {
         return toR(examService.questionAdd(examQuestionAddDTO));
     }
 
+    @GetMapping("/detail")
+    public R<ExamDetailVO> detail(Long examId){
+        return R.ok(examService.detail(examId));
+    }
 }

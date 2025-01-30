@@ -10,8 +10,10 @@ import com.apexcode.system.domain.exam.ExamQuestion;
 import com.apexcode.system.domain.exam.dto.ExamAddDTO;
 import com.apexcode.system.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.system.domain.exam.dto.ExamQuestionAddDTO;
+import com.apexcode.system.domain.exam.vo.ExamDetailVO;
 import com.apexcode.system.domain.exam.vo.ExamVO;
 import com.apexcode.system.domain.question.Question;
+import com.apexcode.system.domain.question.vo.QuestionVO;
 import com.apexcode.system.mapper.exam.ExamMapper;
 import com.apexcode.system.mapper.exam.ExamQuestionMapper;
 import com.apexcode.system.mapper.question.QuestionMapper;
@@ -92,6 +94,21 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
             throw new ServiceException(ResultCode.EXAM_QUESTION_NOT_EXISTS);
         }
         return saveExamQuestion(exam, questionIdSet);
+    }
+
+    @Override
+    public ExamDetailVO detail(Long examId) {
+        Exam exam = getExam(examId);
+        ExamDetailVO examDetailVO = new ExamDetailVO();
+        BeanUtil.copyProperties(exam,examDetailVO);
+
+        List<QuestionVO> questionVOList = examQuestionMapper.selectExamQuestionList(examId);
+        if (CollectionUtil.isEmpty(questionVOList)){
+            return examDetailVO;
+        }
+
+        examDetailVO.setExamQuestionList(questionVOList);
+        return examDetailVO;
     }
 
     private void checkExam(Exam exam) {
