@@ -42,6 +42,11 @@ public class ExamController extends BaseController {
         return toR(examService.questionAdd(examQuestionAddDTO));
     }
 
+    @DeleteMapping("/question/delete")
+    public R<Void> questionDelete(Long examId, Long questionId) {
+        return toR(examService.questionDelete(examId, questionId));
+    }
+
     @GetMapping("/detail")
     public R<ExamDetailVO> detail(Long examId){
         return R.ok(examService.detail(examId));
@@ -50,5 +55,10 @@ public class ExamController extends BaseController {
     @PutMapping("/edit")
     public R<Void> edit(@RequestBody ExamEditDTO examEditDTO){
         return toR(examService.edit(examEditDTO));
+    }
+
+    @DeleteMapping("/delete")
+    public R<Void> delete(Long examId){
+        return toR(examService.delete(examId));
     }
 }

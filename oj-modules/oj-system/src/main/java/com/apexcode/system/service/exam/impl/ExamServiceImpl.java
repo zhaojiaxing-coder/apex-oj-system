@@ -88,6 +88,18 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
     }
 
     @Override
+    public int questionDelete(Long examId, Long questionId) {
+        Exam exam = getExam(examId);
+        checkExam(exam);
+        if (Constants.TRUE.equals(exam.getStatus())) {
+            throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
+        }
+        return examQuestionMapper.delete(new LambdaQueryWrapper<ExamQuestion>()
+                .eq(ExamQuestion::getExamId, examId)
+                .eq(ExamQuestion::getQuestionId, questionId));
+    }
+
+    @Override
     public ExamDetailVO detail(Long examId) {
         Exam exam = getExam(examId);
         ExamDetailVO examDetailVO = new ExamDetailVO();
@@ -116,6 +128,18 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         exam.setEndTime(examEditDTO.getEndTime());
         return examMapper.updateById(exam);
     }
+
+    @Override
+    public int delete(Long examId) {
+        Exam exam = getExam(examId);
+        if (Constants.TRUE.equals(exam.getStatus())) {
+            throw new ServiceException(ResultCode.EXAM_IS_PUBLISH);
+        }
+        checkExam(exam);
+        examQuestionMapper.delete(new LambdaQueryWrapper<ExamQuestion>().eq(ExamQuestion::getExamId, examId));
+        return examMapper.deleteById(exam);
+    }
+
 
     /**
      * 检查竞赛是否已经开始。

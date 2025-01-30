@@ -15,7 +15,7 @@ public class QuestionQueryDTO extends PageQueryDTO {
 
     private String title;
 
-    private String excludeIdStr;
+    private String excludeIdStr; // 特殊字符 分割题目
 
-    private Set<Long> excludeIdSet;
+    private Set<Long> excludeIdSet; // 已经添加的题目列表
 }
