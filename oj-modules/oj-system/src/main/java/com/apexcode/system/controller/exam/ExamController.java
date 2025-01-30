@@ -61,4 +61,9 @@ public class ExamController extends BaseController {
     public R<Void> delete(Long examId){
         return toR(examService.delete(examId));
     }
+
+    @PutMapping("/publish")  // 从未发布到发布 不是新增(Post)
+    public R<Void> publish(Long examId) {
+        return toR(examService.publish(examId));
+    }
 }

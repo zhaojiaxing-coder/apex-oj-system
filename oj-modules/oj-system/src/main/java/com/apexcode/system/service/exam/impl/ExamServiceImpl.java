@@ -100,6 +100,11 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
     }
 
     @Override
+    public int publish(Long examId) {
+
+    }
+
+    @Override
     public ExamDetailVO detail(Long examId) {
         Exam exam = getExam(examId);
         ExamDetailVO examDetailVO = new ExamDetailVO();
