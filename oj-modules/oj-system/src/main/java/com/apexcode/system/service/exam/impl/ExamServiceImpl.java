@@ -117,12 +117,28 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         return examMapper.updateById(exam);
     }
 
+    /**
+     * 检查竞赛是否已经开始。
+     * 如果竞赛开始时间在当前时间之前，抛出异常。
+     *
+     * @param exam 需要检查的竞赛对象
+     * @throws ServiceException 如果竞赛已开始
+     */
     private void checkExam(Exam exam) {
         if (exam.getStartTime().isBefore(LocalDateTime.now())) {
             throw new ServiceException(ResultCode.EXAM_STARTED);
         }
     }
 
+    /**
+     * 检查保存竞赛的参数是否有效。
+     * 1. 判断竞赛标题是否重复
+     * 2. 检查竞赛的开始和结束时间是否有效
+     *
+     * @param examSaveDTO 需要保存的竞赛数据传输对象
+     * @param examId 要更新的竞赛ID
+     * @throws ServiceException 如果标题重复或时间无效
+     */
     private void checkExamSaveParams(ExamAddDTO examSaveDTO, Long examId) {
         //1、竞赛标题是否重复进行判断   2、竞赛开始、结束时间进行判断
         List<Exam> examList = examMapper.selectList(new LambdaQueryWrapper<Exam>()
@@ -132,6 +148,14 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         validateExamRequest(examSaveDTO, examList);
     }
 
+    /**
+     * 校验竞赛保存请求的有效性。
+     * 检查标题是否重复，开始时间是否晚于当前时间，开始时间是否在结束时间之前。
+     *
+     * @param examSaveDTO 需要保存的竞赛数据传输对象
+     * @param examList 查询到的已有竞赛列表（用来检查标题是否重复）
+     * @throws ServiceException 如果标题重复、开始时间无效或时间不合理
+     */
     private void validateExamRequest(ExamAddDTO examSaveDTO, List<Exam> examList) {
         if (CollectionUtil.isNotEmpty(examList)) {
             throw new ServiceException(ResultCode.FAILED_ALREADY_EXISTS);
@@ -144,6 +168,14 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         }
     }
 
+    /**
+     * 保存竞赛题目与竞赛的关联关系。
+     * 生成竞赛问题对象，并批量保存。
+     *
+     * @param exam 竞赛对象
+     * @param questionIdSet 需要关联的题目ID集合
+     * @return 是否保存成功
+     */
     private boolean saveExamQuestion(Exam exam, Set<Long> questionIdSet) {
         int num = 1;
         List<ExamQuestion> examQuestionList = new ArrayList<>();
@@ -157,6 +189,14 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         return saveBatch(examQuestionList);
     }
 
+    /**
+     * 获取指定ID的竞赛对象。
+     * 如果竞赛不存在，则抛出异常。
+     *
+     * @param examId 需要获取的竞赛ID
+     * @return Exam 如果竞赛存在，返回竞赛对象
+     * @throws ServiceException 如果竞赛不存在
+     */
     private Exam getExam(Long examId) {
         Exam exam = examMapper.selectById(examId);
         if (exam == null) {
@@ -164,6 +204,5 @@ public class ExamServiceImpl extends ServiceImpl<ExamQuestionMapper, ExamQuestio
         }
         return exam;
     }
-
 
 }
