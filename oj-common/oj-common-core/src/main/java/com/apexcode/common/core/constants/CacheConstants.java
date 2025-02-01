@@ -26,6 +26,8 @@ public class CacheConstants
     /**
      * 题目相关缓存
      */
+    public final static String EXAM_UNFINISHED_LIST = "e:t:l"; // 未完赛竞赛列表
+
     public final static String QUESTION_DETAIL = "q:d";  //题目详情
 
     public final static String QUESTION_TIME_LIST = "q:t:l";  //题目创建时间顺序列表

@@ -62,7 +62,7 @@ public class ExamController extends BaseController {
         return toR(examService.delete(examId));
     }
 
-    @PutMapping("/publish")  // 从未发布到发布 不是新增(Post)
+    @PutMapping("/publish")  // 从未发布到发布 不是新增(Post)  Put请求具有幂等性  避免了重复请求而产生的不一致性
     public R<Void> publish(Long examId) {
         return toR(examService.publish(examId));
     }
