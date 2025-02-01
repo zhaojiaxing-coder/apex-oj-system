@@ -71,4 +71,5 @@ public class ExamController extends BaseController {
     public R<Void> cancelPublish(Long examId) {
         return toR(examService.cancelPublish(examId));
     }
+
 }
