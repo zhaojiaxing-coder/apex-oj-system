@@ -32,4 +32,6 @@ public interface IExamService {
     int questionDelete(Long examId, Long questionId);
 
     int publish(Long examId);
+
+    int cancelPublish(Long examId);
 }
