@@ -61,23 +61,4 @@ public class TableDataInfo {
         return rspData;
     }
 
-    public static void main(String[] args) {
-        List<String> stringArrayList = new ArrayList<String>();
-        List<Integer> integerArrayList = new ArrayList<Integer>();
-
-        Class classStringArrayList = stringArrayList.getClass();
-        Class classIntegerArrayList = integerArrayList.getClass();
-
-        if(classStringArrayList.equals(classIntegerArrayList)){
-            System.out.println("泛型测试, 类型相同");
-        }
-
-        Integer a = 127;
-        Integer b = 127;
-
-        Integer c = 128;
-        Integer d = 128;
-        System.out.println(a == b); // true
-        System.out.println(c == d); // false
-    }
 }
