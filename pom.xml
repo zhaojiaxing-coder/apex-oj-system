@@ -22,6 +22,7 @@
         <module>oj-modules</module>
         <module>oj-common</module>
         <module>oj-gateway</module>
+        <module>oj-common/oj-common-message</module>
     </modules>
 
     <!-- 项目属性配置 -->
