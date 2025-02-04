@@ -1,0 +1,15 @@
+package com.apexcode.friend.service;
+
+import com.apexcode.friend.domain.user.dto.UserDTO;
+
+/**
+ * @ClassName IUserService
+ * @Description
+ * @Author ZJX
+ * @Date 2025/2/4 15:17
+ * @Version 1.0
+ **/
+public interface IUserService {
+    void sendCode(UserDTO userDTO);
+
+}

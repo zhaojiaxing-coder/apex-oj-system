@@ -1,0 +1,31 @@
+package com.apexcode.friend.controller;
+
+import com.apexcode.common.core.controller.BaseController;
+import com.apexcode.common.core.domain.R;
+import com.apexcode.friend.domain.user.dto.UserDTO;
+import com.apexcode.friend.service.IUserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @ClassName UserController
+ * @Description
+ * @Author ZJX
+ * @Date 2025/2/4 15:15
+ * @Version 1.0
+ **/
+@RestController
+@RequestMapping("/user")
+public class UserController extends BaseController {
+
+    @Autowired
+    private IUserService userService;
+
+    @PostMapping("/sendCode")
+    public R<Void> sendCode(@RequestBody UserDTO userDTO){
+        userService.sendCode(userDTO);
+    }
+}
