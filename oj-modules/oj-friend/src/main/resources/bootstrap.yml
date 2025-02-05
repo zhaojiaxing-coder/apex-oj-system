@@ -1,6 +1,14 @@
-server:
-  port: 19202
-
 spring:
   application:
     name: oj-friend  # 应用名称
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      discovery:
+        namespace: da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+        server-addr: http://localhost:18848
+      config:
+        namespace: da8d4d81-7ddb-4bbe-b333-6566b0cc1305
+        server-addr: http://localhost:18848
+        file-extension: yaml

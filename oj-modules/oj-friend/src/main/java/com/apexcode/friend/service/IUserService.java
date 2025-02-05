@@ -10,6 +10,6 @@ import com.apexcode.friend.domain.user.dto.UserDTO;
  * @Version 1.0
  **/
 public interface IUserService {
-    void sendCode(UserDTO userDTO);
+    boolean sendCode(UserDTO userDTO);
 
 }

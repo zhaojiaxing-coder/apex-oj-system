@@ -35,6 +35,7 @@ public class CacheConstants
     public final static String QUESTION_DIFF_LIST = "q:d:l:";  //题目难度关系对应表
 
     public final static String QUESTION_HOT_LIST = "q:h:l";
+
     /**
      * 竞赛相关缓存
      */
@@ -71,7 +72,8 @@ public class CacheConstants
      * 手机验证码相关
      */
     public final static String CODE_TIME_KEY = "c:t:";
-    public static final String PHONE_CODE_KEY = "t:a:";//短信验证码
+    public static final String PHONE_CODE_KEY = "p:c:";
+//    public static final String PHONE_CODE_KEY = "t:a:";//短信验证码
     public static final String PHONE_CODE_TIMES_KEY = "t:l:";//短信发送次数
 
     public static final String PHONE_CODE_USER_SET_KET = "t:p:a"; //需要发送短信验证码的电话列表

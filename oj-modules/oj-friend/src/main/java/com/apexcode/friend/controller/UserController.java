@@ -26,6 +26,6 @@ public class UserController extends BaseController {
 
     @PostMapping("/sendCode")
     public R<Void> sendCode(@RequestBody UserDTO userDTO){
-        userService.sendCode(userDTO);
+        return toR(userService.sendCode(userDTO));
     }
 }

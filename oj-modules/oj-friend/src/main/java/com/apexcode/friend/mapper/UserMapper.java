@@ -2,6 +2,7 @@ package com.apexcode.friend.mapper;
 
 import com.apexcode.friend.domain.user.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * @ClassName UserMapper
