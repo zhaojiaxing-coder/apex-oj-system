@@ -5,12 +5,16 @@ import cn.hutool.core.util.StrUtil;
 import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.ResultCode;
+import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.message.service.AliSmsService;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.exception.ServiceException;
+import com.apexcode.common.security.service.TokenService;
+import com.apexcode.friend.domain.user.User;
 import com.apexcode.friend.domain.user.dto.UserDTO;
 import com.apexcode.friend.mapper.UserMapper;
 import com.apexcode.friend.service.IUserService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,6 +43,9 @@ public class UserServiceImpl implements IUserService {
     private RedisService redisService;
 
     @Autowired
+    private TokenService tokenService;
+
+    @Autowired
     private AliSmsService aliSmsService;
 
     @Value("${sms.code-expiration:5}")
@@ -46,6 +53,9 @@ public class UserServiceImpl implements IUserService {
 
     @Value("${sms.send-limit:3}")
     private Integer sendLimit;
+
+    @Value("${jwt.secret}")
+    private String secret;
 
     @Value("${sms.is-send:true}")
     private boolean isSend;  //开关打开：true  开关关闭false
@@ -66,9 +76,9 @@ public class UserServiceImpl implements IUserService {
         //获取已经请求的次数  和50 进行比较     如果大于限制抛出异常。如果不大于限制，正常执行后续逻辑，并且将获取计数 + 1
         String codeTimeKey = getCodeTimeKey(userDTO.getPhone());
         Long sendTimes = redisService.getCacheObject(codeTimeKey, Long.class);
-        if (sendTimes != null && sendTimes >= sendLimit) {
-            throw new ServiceException(ResultCode.FAILED_TIME_LIMIT);
-        }
+//        if (sendTimes != null && sendTimes >= sendLimit) {
+//            throw new ServiceException(ResultCode.FAILED_TIME_LIMIT);
+//        }
 
         String code = isSend ? RandomUtil.randomNumbers(6) : Constants.DEFAULT_CODE;
         //存储到redis  数据结构：String  key：p:c:手机号  value :code
@@ -119,6 +129,26 @@ public class UserServiceImpl implements IUserService {
 //            redisService.expire(codeTimeKey, seconds, TimeUnit.SECONDS);
 //        }
 //        return true;
+    }
+
+    @Override
+    public String codeLogin(String phone, String code) {
+        User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getPhone, phone));
+        if (user != null){
+//            说明是老用户
+            String phoneCodeKey = getPhoneCodeKey(phone);
+            String cacheCode = redisService.getCacheObject(phoneCodeKey, String.class);
+            if (StrUtil.isEmpty(cacheCode)){
+                throw new ServiceException(ResultCode.FAILED_INVALID_CODE);
+            }
+
+            if (!cacheCode.equals(code)){
+                throw new ServiceException(ResultCode.FAILED_ERROR_CODE);
+            }
+            redisService.deleteObject(phoneCodeKey);
+            return tokenService.createToken(user.getUserId(), secret, UserIdentity.ORDINARY.getValue(), user.getNickName());
+        }
+
     }
 
     private void checkCode(String phone, String code) {
