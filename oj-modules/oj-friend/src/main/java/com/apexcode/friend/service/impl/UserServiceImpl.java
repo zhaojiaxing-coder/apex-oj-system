@@ -6,6 +6,7 @@ import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
+import com.apexcode.common.core.enums.UserStatus;
 import com.apexcode.common.message.service.AliSmsService;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.exception.ServiceException;
@@ -133,21 +134,17 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     public String codeLogin(String phone, String code) {
+        checkCode(phone, code);
         User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getPhone, phone));
-        if (user != null){
-//            说明是老用户
-            String phoneCodeKey = getPhoneCodeKey(phone);
-            String cacheCode = redisService.getCacheObject(phoneCodeKey, String.class);
-            if (StrUtil.isEmpty(cacheCode)){
-                throw new ServiceException(ResultCode.FAILED_INVALID_CODE);
-            }
-
-            if (!cacheCode.equals(code)){
-                throw new ServiceException(ResultCode.FAILED_ERROR_CODE);
-            }
-            redisService.deleteObject(phoneCodeKey);
-            return tokenService.createToken(user.getUserId(), secret, UserIdentity.ORDINARY.getValue(), user.getNickName());
+        if (user == null) {  //新用户
+            //注册逻辑
+            user = new User();
+            user.setPhone(phone);
+            user.setStatus(UserStatus.Normal.getValue());
+            user.setCreateBy(Constants.SYSTEM_USER_ID);
+            userMapper.insert(user);
         }
+        return tokenService.createToken(user.getUserId(), secret, UserIdentity.ORDINARY.getValue(), user.getNickName(), user.getHeadImage());
 
     }
 

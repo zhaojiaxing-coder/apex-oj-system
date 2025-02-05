@@ -41,6 +41,23 @@ public class TokenService {
     /**
      * 创建令牌
      */
+    public String createToken(Long userId, String secret, Integer identity, String nickName, String headImage) {
+        Map<String, Object> claims = new HashMap<>();
+        String userKey = UUID.fastUUID().toString();
+        claims.put(JwtConstants.LOGIN_USER_ID, userId);
+        claims.put(JwtConstants.LOGIN_USER_KEY, userKey);
+        String token = JwtUtils.createToken(claims, secret);
+        String tokenKey = getTokenKey(userKey);
+//            String tokenKey = "logintoken:" + sysUser.getUserId();
+        LoginUser loginUser = new LoginUser();
+        loginUser.setIdentity(identity);
+        loginUser.setNickName(nickName);
+        loginUser.setHeadImage(headImage);
+        redisService.setCacheObject(tokenKey, loginUser, CacheConstants.EXPIRATION, TimeUnit.MINUTES);
+
+        return token;
+    }
+
     public String createToken(Long userId, String secret, Integer identity, String nickName) {
         Map<String, Object> claims = new HashMap<>();
         String userKey = UUID.fastUUID().toString();
