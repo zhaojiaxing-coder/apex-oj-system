@@ -1,14 +1,12 @@
-package com.apexcode.friend.controller;
+package com.apexcode.friend.controller.user;
 
+import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.friend.domain.user.dto.UserDTO;
-import com.apexcode.friend.service.IUserService;
+import com.apexcode.friend.service.user.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @ClassName UserController
@@ -32,5 +30,10 @@ public class UserController extends BaseController {
     @PostMapping("/code/login")
     public R<String> codeLogin(@RequestBody UserDTO userDTO){
         return R.ok(userService.codeLogin(userDTO.getPhone(),userDTO.getCode()));
+    }
+
+    @DeleteMapping("/logout")
+    public R<Void> logout(@RequestHeader(HttpConstants.AUTHENTICATION) String token){
+        return toR(userService.logout(token));
     }
 }

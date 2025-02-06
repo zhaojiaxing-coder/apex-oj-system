@@ -1,9 +1,10 @@
-package com.apexcode.friend.service.impl;
+package com.apexcode.friend.service.user.impl;
 
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.Constants;
+import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.core.enums.UserStatus;
@@ -13,9 +14,10 @@ import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.security.service.TokenService;
 import com.apexcode.friend.domain.user.User;
 import com.apexcode.friend.domain.user.dto.UserDTO;
-import com.apexcode.friend.mapper.UserMapper;
-import com.apexcode.friend.service.IUserService;
+import com.apexcode.friend.mapper.user.UserMapper;
+import com.apexcode.friend.service.user.IUserService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -58,7 +60,7 @@ public class UserServiceImpl implements IUserService {
     @Value("${jwt.secret}")
     private String secret;
 
-    @Value("${sms.is-send:true}")
+    @Value("${sms.is-send:false}")
     private boolean isSend;  //开关打开：true  开关关闭false
 
     @Override
@@ -69,7 +71,7 @@ public class UserServiceImpl implements IUserService {
 
         String phoneCodeKey = getPhoneCodeKey(userDTO.getPhone());
         Long expire = redisService.getExpire(phoneCodeKey, TimeUnit.SECONDS);
-        if (expire != null && (phoneCodeExpiration * 60 - expire) < 60 ){
+        if (expire != null && (phoneCodeExpiration * 60 - expire) < 60) {
             throw new ServiceException(ResultCode.FAILED_FREQUENT);
         }
         //每天的验证码获取次数有一个限制  50次  第二天  计数清0 重新开始计数     计数  怎么存  存在哪
@@ -77,9 +79,9 @@ public class UserServiceImpl implements IUserService {
         //获取已经请求的次数  和50 进行比较     如果大于限制抛出异常。如果不大于限制，正常执行后续逻辑，并且将获取计数 + 1
         String codeTimeKey = getCodeTimeKey(userDTO.getPhone());
         Long sendTimes = redisService.getCacheObject(codeTimeKey, Long.class);
-//        if (sendTimes != null && sendTimes >= sendLimit) {
-//            throw new ServiceException(ResultCode.FAILED_TIME_LIMIT);
-//        }
+        if (sendTimes != null && sendTimes >= sendLimit) {
+            throw new ServiceException(ResultCode.FAILED_TIME_LIMIT);
+        }
 
         String code = isSend ? RandomUtil.randomNumbers(6) : Constants.DEFAULT_CODE;
         //存储到redis  数据结构：String  key：p:c:手机号  value :code
@@ -99,6 +101,7 @@ public class UserServiceImpl implements IUserService {
         }
 
         return true;
+    }
 
 //        if (checkPhone(userDTO.getPhone())) {
 //            throw new ServiceException(ResultCode.FAILED_USER_PHONE);
@@ -130,7 +133,7 @@ public class UserServiceImpl implements IUserService {
 //            redisService.expire(codeTimeKey, seconds, TimeUnit.SECONDS);
 //        }
 //        return true;
-    }
+//    }
 
     @Override
     public String codeLogin(String phone, String code) {
@@ -138,14 +141,29 @@ public class UserServiceImpl implements IUserService {
         User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getPhone, phone));
         if (user == null) {  //新用户
             //注册逻辑
-            user = new User();
-            user.setPhone(phone);
-            user.setStatus(UserStatus.Normal.getValue());
-            user.setCreateBy(Constants.SYSTEM_USER_ID);
-            userMapper.insert(user);
+            user = loginUser(phone);
         }
         return tokenService.createToken(user.getUserId(), secret, UserIdentity.ORDINARY.getValue(), user.getNickName(), user.getHeadImage());
 
+    }
+
+    @Override
+    public boolean logout(String token) {
+        if (StrUtil.isNotEmpty(token) && token.startsWith(HttpConstants.PREFIX)) {
+            token = token.replaceFirst(HttpConstants.PREFIX, StrUtil.EMPTY);
+        }
+        return tokenService.deleteLoginUser(token, secret);
+    }
+
+    @NotNull
+    private User loginUser(String phone) {
+        User user;
+        user = new User();
+        user.setPhone(phone);
+        user.setStatus(UserStatus.Normal.getValue());
+        user.setCreateBy(Constants.SYSTEM_USER_ID);
+        userMapper.insert(user);
+        return user;
     }
 
     private void checkCode(String phone, String code) {

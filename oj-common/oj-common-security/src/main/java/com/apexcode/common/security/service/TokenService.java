@@ -130,7 +130,10 @@ public class TokenService {
 
     private String getUserKey(String token, String secret) {
         Claims claims = getClaims(token, secret);
-        if (claims == null) return null;
+
+        if (claims == null) {
+            return null;
+        }
         return JwtUtils.getUserKey(claims);  //获取jwt中的key
     }
 

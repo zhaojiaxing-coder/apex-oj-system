@@ -1,4 +1,4 @@
-package com.apexcode.friend.service;
+package com.apexcode.friend.service.user;
 
 import com.apexcode.friend.domain.user.dto.UserDTO;
 
@@ -13,4 +13,7 @@ public interface IUserService {
     boolean sendCode(UserDTO userDTO);
 
     String codeLogin(String phone, String code);
+
+    boolean logout(String token);
+
 }
