@@ -28,6 +28,7 @@ public class TokenService {
     @Autowired
     private RedisService redisService;
 
+
     protected static final long MILLIS_SECOND = 1000;
 
     protected static final long MILLIS_MINUTE = 60 * MILLIS_SECOND;
