@@ -8,11 +8,11 @@ import lombok.Setter;
 @Setter
 public class R<T> {
 
-    private int code;  // 定义一些固定的code，前后端商量好的，例如：0、1表示请求成功，常量，2、3表示错误，枚举
+    private int code;
 
-    private String msg;  // 通常是code的辅助说明，一个code对应一个msg
+    private String msg;
 
-    private T data;  // 请求某个接口返回的数据，例如 list 或 SysUser，使用泛型封装
+    private T data;
 
     public static <T> R<T> ok() {
         return assembleResult(null, ResultCode.SUCCESS);
