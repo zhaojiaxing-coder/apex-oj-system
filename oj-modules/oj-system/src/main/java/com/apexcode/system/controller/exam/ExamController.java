@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/exam")
 public class ExamController extends BaseController {
-
     @Autowired
     private IExamService examService;
 
