@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/exam")
 public class ExamController extends BaseController {
+
     @Autowired
     private IExamService examService;
 
@@ -30,6 +31,8 @@ public class ExamController extends BaseController {
     public TableDataInfo list(ExamQueryDTO examQueryDTO){
         return getTableDataInfo(examService.list(examQueryDTO));
     }
+
+
 
     @PostMapping("/add")
     public R<Void> add(@RequestBody ExamAddDTO examAddDTO){
@@ -70,6 +73,5 @@ public class ExamController extends BaseController {
     public R<Void> cancelPublish(Long examId) {
         return toR(examService.cancelPublish(examId));
     }
-
 
 }
