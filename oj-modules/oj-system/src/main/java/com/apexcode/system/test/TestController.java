@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -34,7 +35,6 @@ public class TestController {
 
     @RequestMapping("/validation")
     public String validation(@Validated ValidationDTO validationDTO){
-
         return "参数注解成功!";
     }
 
