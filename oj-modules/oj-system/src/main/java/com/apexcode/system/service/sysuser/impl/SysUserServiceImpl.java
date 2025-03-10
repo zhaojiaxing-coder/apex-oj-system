@@ -79,6 +79,7 @@ public class SysUserServiceImpl implements ISysUserService {
         List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>()
                 .eq(SysUser::getUserAccount, sysUserSaveDTO.getUserAccount()));
 
+
         if (CollectionUtil.isNotEmpty(sysUserList)) {
             throw new ServiceException(ResultCode.AILED_USER_EXISTS);
         }
