@@ -12,3 +12,4 @@ spring:
         namespace: da8d4d81-7ddb-4bbe-b333-6566b0cc1305
         server-addr: 127.0.0.1:8848
         file-extension: yaml
+
