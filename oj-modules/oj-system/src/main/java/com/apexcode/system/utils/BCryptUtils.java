@@ -3,7 +3,7 @@ package com.apexcode.system.utils;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 
-//    BCrypt 的加密机制是不可逆的
+//   BCrypt 的加密机制是不可逆的
 public class BCryptUtils {
 
     /**
