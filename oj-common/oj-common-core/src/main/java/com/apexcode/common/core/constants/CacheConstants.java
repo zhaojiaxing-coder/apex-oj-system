@@ -78,4 +78,6 @@ public class CacheConstants
 
     public static final String PHONE_CODE_USER_SET_KET = "t:p:a"; //需要发送短信验证码的电话列表
 
+
 }
+
