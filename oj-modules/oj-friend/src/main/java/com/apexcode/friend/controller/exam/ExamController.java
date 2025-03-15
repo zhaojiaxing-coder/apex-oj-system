@@ -28,4 +28,9 @@ public class ExamController extends BaseController {
     public TableDataInfo list(ExamQueryDTO examQueryDTO){
         return getTableDataInfo(examService.list(examQueryDTO));
     }
+
+    @GetMapping("/semiLogin/redis/list")
+    public TableDataInfo redisList(ExamQueryDTO examQueryDTO){
+        return examService.redisList(examQueryDTO);
+    }
 }
