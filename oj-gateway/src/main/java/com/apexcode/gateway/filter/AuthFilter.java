@@ -5,12 +5,14 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSON;
 
 import com.apexcode.common.core.constants.CacheConstants;
+import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.domain.LoginUser;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.core.utils.JwtUtils;
+import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.gateway.properties.IgnoreWhiteProperties;
 import io.jsonwebtoken.Claims;
@@ -105,6 +107,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
         if (url.contains(HttpConstants.FRIEND_URL_PREFIX) && !UserIdentity.ORDINARY.getValue().equals(user.getIdentity())) {
             return unauthorizedResponse(exchange, "令牌验证失败");
         }
+
 
         return chain.filter(exchange);
     }
