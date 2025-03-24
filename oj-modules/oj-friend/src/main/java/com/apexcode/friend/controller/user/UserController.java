@@ -3,7 +3,9 @@ package com.apexcode.friend.controller.user;
 import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
+import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.friend.domain.user.dto.UserDTO;
+import com.apexcode.friend.domain.user.vo.UserVO;
 import com.apexcode.friend.service.user.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -35,5 +37,15 @@ public class UserController extends BaseController {
     @DeleteMapping("/logout")
     public R<Void> logout(@RequestHeader(HttpConstants.AUTHENTICATION) String token){
         return toR(userService.logout(token));
+    }
+
+    @GetMapping("/info")
+    public R<LoginUserVO> info(@RequestHeader(HttpConstants.AUTHENTICATION) String token) {
+        return userService.info(token);
+    }
+
+    @GetMapping("/detail")
+    public R<UserVO> detail() {
+        return R.ok(userService.detail());
     }
 }

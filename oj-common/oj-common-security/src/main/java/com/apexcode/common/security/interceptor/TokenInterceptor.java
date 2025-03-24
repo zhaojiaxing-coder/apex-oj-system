@@ -1,7 +1,9 @@
 package com.apexcode.common.security.interceptor;
 
 import cn.hutool.core.util.StrUtil;
+import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.constants.HttpConstants;
+import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.common.security.service.TokenService;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,22 +25,25 @@ public class TokenInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String token = getToken(request);  //请求头中获取token
-//        if (StrUtil.isEmpty(token)) {
-//            return true;
-//        }
+        if (StrUtil.isEmpty(token)) {
+            return true;
+        }
 
-//        Claims claims = tokenService.getClaims(token, secret);
-//        Long userId = tokenService.getUserId(claims);
-//        String userKey = tokenService.getUserKey(claims);
+        Claims claims = tokenService.getClaims(token, secret);
+        Long userId = tokenService.getUserId(claims);
+        String userKey = tokenService.getUserKey(claims);
 
-//        ThreadLocalUtil.set(Constants.USER_ID, userId);
-//        ThreadLocalUtil.set(Constants.USER_KEY, userKey);
+        ThreadLocalUtil.set(Constants.USER_ID, userId);
+        ThreadLocalUtil.set(Constants.USER_KEY, userKey);
 
         tokenService.extendToken(token,secret);
         return true;
     }
 
-
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+        ThreadLocalUtil.remove();
+    }
 
     private String getToken(HttpServletRequest request) {
         String token = request.getHeader(HttpConstants.AUTHENTICATION);

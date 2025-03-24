@@ -36,6 +36,11 @@
             <version>${oj-common-mybatis.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.apexcode</groupId>
+            <artifactId>oj-common-elasticsearch</artifactId>
+            <version>${oj-common-elasticsearch.version}</version>
+        </dependency>
 
     </dependencies>
 

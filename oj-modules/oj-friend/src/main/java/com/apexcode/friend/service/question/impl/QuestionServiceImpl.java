@@ -1,0 +1,78 @@
+package com.apexcode.friend.service.question.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import com.apexcode.common.core.domain.TableDataInfo;
+import com.apexcode.friend.domain.question.Question;
+import com.apexcode.friend.domain.question.dto.QuestionQueryDTO;
+import com.apexcode.friend.domain.question.es.QuestionES;
+import com.apexcode.friend.domain.question.vo.QuestionVO;
+import com.apexcode.friend.elasticsearch.QuestionRepository;
+import com.apexcode.friend.mapper.question.QuestionMapper;
+import com.apexcode.friend.service.question.IQuestionService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * @ClassName QuestionServiceImpl
+ * @Description
+ * @Author ZJX
+ * @Date 2025/3/24 13:18
+ * @Version 1.0
+ **/
+@Service
+public class QuestionServiceImpl implements IQuestionService {
+    @Autowired
+    private QuestionRepository questionRepository;
+
+    @Autowired
+    private QuestionMapper questionMapper;
+
+    @Override
+    public TableDataInfo list(QuestionQueryDTO questionQueryDTO) {
+//        先从es查 在查数据库
+        long count = questionRepository.count();
+        if (count <= 0) {
+            refreshQuestion();
+        }
+        Sort createTime = Sort.by(Sort.Direction.DESC, "create_time");
+        Pageable pageable = PageRequest.of(questionQueryDTO.getPageNum() - 1, questionQueryDTO.getPageSize(), createTime);
+        Integer difficulty = questionQueryDTO.getDifficulty();
+        String keyword = questionQueryDTO.getKeyword();
+        Page<QuestionES> questionESPage = null;
+        if (difficulty == null && StrUtil.isEmpty(keyword)){
+            questionRepository.findAll(pageable);
+        } else if (StrUtil.isEmpty(keyword)){
+            questionESPage = questionRepository.findQuestionByDifficulty(difficulty, pageable);
+        } else if (difficulty == null){
+            questionESPage = questionRepository.findByTitleOrContent(keyword, keyword, pageable);
+        } else {
+            questionESPage = questionRepository.findByTitleOrContentAndDifficulty(keyword, keyword, difficulty, pageable);
+        }
+        long totalElements = questionESPage.getTotalElements();
+        if (totalElements <= 0){
+            return TableDataInfo.empty();
+        }
+        List<QuestionES> contentList = questionESPage.getContent();
+        List<QuestionVO> questionVOList = BeanUtil.copyToList(contentList, QuestionVO.class);
+        return TableDataInfo.success(questionVOList, totalElements);
+    }
+
+    private void refreshQuestion() {
+        List<Question> questions = questionMapper.selectList(new LambdaQueryWrapper<Question>());
+        if (CollectionUtil.isEmpty(questions)){
+            return;
+        }
+
+        List<QuestionES> questionES = BeanUtil.copyToList(questions, QuestionES.class);
+        questionRepository.saveAll(questionES);
+    }
+}

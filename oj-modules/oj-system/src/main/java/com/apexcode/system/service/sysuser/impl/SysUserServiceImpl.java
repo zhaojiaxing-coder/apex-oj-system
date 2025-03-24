@@ -81,7 +81,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
 
         if (CollectionUtil.isNotEmpty(sysUserList)) {
-            throw new ServiceException(ResultCode.AILED_USER_EXISTS);
+            throw new ServiceException(ResultCode.FAILED_USER_EXISTS);
         }
 
         SysUser sysUser = new SysUser();

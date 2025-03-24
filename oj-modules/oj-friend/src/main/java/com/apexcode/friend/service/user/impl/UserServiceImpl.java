@@ -54,7 +54,7 @@ public class UserServiceImpl implements IUserService {
     @Value("${sms.code-expiration:5}")
     private Long phoneCodeExpiration;
 
-    @Value("${sms.send-limit:3}")
+    @Value("${sms.send-limit:30}")
     private Integer sendLimit;
 
     @Value("${jwt.secret}")

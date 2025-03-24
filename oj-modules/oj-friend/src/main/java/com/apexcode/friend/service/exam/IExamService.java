@@ -1,5 +1,6 @@
 package com.apexcode.friend.service.exam;
 
+import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.friend.domain.exam.vo.ExamVO;
 
@@ -14,4 +15,6 @@ import java.util.List;
  **/
 public interface IExamService {
     List<ExamVO> list(ExamQueryDTO examQueryDTO);
+
+    TableDataInfo redisList(ExamQueryDTO examQueryDTO);
 }
