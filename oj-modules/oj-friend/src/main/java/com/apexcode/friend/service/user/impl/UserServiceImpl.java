@@ -5,15 +5,21 @@ import cn.hutool.core.util.StrUtil;
 import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.constants.HttpConstants;
+import com.apexcode.common.core.domain.LoginUser;
+import com.apexcode.common.core.domain.R;
+import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.core.enums.UserStatus;
+import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.common.message.service.AliSmsService;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.security.service.TokenService;
 import com.apexcode.friend.domain.user.User;
 import com.apexcode.friend.domain.user.dto.UserDTO;
+import com.apexcode.friend.domain.user.vo.UserVO;
+import com.apexcode.friend.manager.UserCacheManager;
 import com.apexcode.friend.mapper.user.UserMapper;
 import com.apexcode.friend.service.user.IUserService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -51,6 +57,9 @@ public class UserServiceImpl implements IUserService {
     @Autowired
     private AliSmsService aliSmsService;
 
+    @Autowired
+    private UserCacheManager userCacheManager;
+
     @Value("${sms.code-expiration:5}")
     private Long phoneCodeExpiration;
 
@@ -62,6 +71,9 @@ public class UserServiceImpl implements IUserService {
 
     @Value("${sms.is-send:false}")
     private boolean isSend;  //开关打开：true  开关关闭false
+
+    @Value("${file.oss.downloadUrl}")
+    private String downloadUrl;
 
     @Override
     public boolean sendCode(UserDTO userDTO) {
@@ -153,6 +165,39 @@ public class UserServiceImpl implements IUserService {
             token = token.replaceFirst(HttpConstants.PREFIX, StrUtil.EMPTY);
         }
         return tokenService.deleteLoginUser(token, secret);
+    }
+
+    @Override
+    public R<LoginUserVO> info(String token) {
+        if (StrUtil.isNotEmpty(token) && token.startsWith(HttpConstants.PREFIX)) {
+            token = token.replaceFirst(HttpConstants.PREFIX, StrUtil.EMPTY);
+        }
+        LoginUser loginUser = tokenService.getLoginUser(token, secret);
+        if (loginUser == null) {
+            return R.fail();
+        }
+        LoginUserVO loginUserVO = new LoginUserVO();
+        loginUserVO.setNickName(loginUser.getNickName());
+        if (StrUtil.isNotEmpty(loginUser.getHeadImage())) {
+            loginUserVO.setHeadImage(downloadUrl + loginUser.getHeadImage());
+        }
+        return R.ok(loginUserVO);
+    }
+
+    @Override
+    public UserVO detail() {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null) {
+            throw new ServiceException(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+        UserVO userVO = userCacheManager.getUserById(userId);
+        if (userVO == null) {
+            throw new ServiceException(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+        if (StrUtil.isNotEmpty(userVO.getHeadImage())) {
+            userVO.setHeadImage(downloadUrl + userVO.getHeadImage());
+        }
+        return userVO;
     }
 
     @NotNull

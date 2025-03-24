@@ -1,6 +1,9 @@
 package com.apexcode.friend.service.user;
 
+import com.apexcode.common.core.domain.R;
+import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.friend.domain.user.dto.UserDTO;
+import com.apexcode.friend.domain.user.vo.UserVO;
 
 /**
  * @ClassName IUserService
@@ -16,4 +19,7 @@ public interface IUserService {
 
     boolean logout(String token);
 
+    R<LoginUserVO> info(String token);
+
+    UserVO detail();
 }
