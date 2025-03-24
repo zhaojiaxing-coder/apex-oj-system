@@ -52,6 +52,7 @@
         <oj-common-redis.version>1.0-SNAPSHOT</oj-common-redis.version>
         <oj-common-mybatis.version>1.0-SNAPSHOT</oj-common-mybatis.version>
         <oj-common-message.version>1.0-SNAPSHOT</oj-common-message.version>
+        <oj-common-file.version>1.0-SNAPSHOT</oj-common-file.version>
         <oj-common-elasticsearch.version>1.0-SNAPSHOT</oj-common-elasticsearch.version>
     </properties>
 
