@@ -2,6 +2,7 @@ package com.apexcode.friend.service.question;
 
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.friend.domain.question.dto.QuestionQueryDTO;
+import com.apexcode.friend.domain.user.vo.QuestionDetailVO;
 
 /**
  * @ClassName IQuestionService
@@ -12,4 +13,11 @@ import com.apexcode.friend.domain.question.dto.QuestionQueryDTO;
  **/
 public interface IQuestionService {
     TableDataInfo list(QuestionQueryDTO questionQueryDTO);
+
+    QuestionDetailVO detail(Long questionId);
+
+
+    String preQuestion(Long questionId);
+
+    String nextQuestion(Long questionId);
 }

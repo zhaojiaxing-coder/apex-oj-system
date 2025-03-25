@@ -8,6 +8,7 @@ import com.apexcode.friend.domain.question.Question;
 import com.apexcode.friend.domain.question.dto.QuestionQueryDTO;
 import com.apexcode.friend.domain.question.es.QuestionES;
 import com.apexcode.friend.domain.question.vo.QuestionVO;
+import com.apexcode.friend.domain.user.vo.QuestionDetailVO;
 import com.apexcode.friend.elasticsearch.QuestionRepository;
 import com.apexcode.friend.mapper.question.QuestionMapper;
 import com.apexcode.friend.service.question.IQuestionService;
@@ -61,9 +62,36 @@ public class QuestionServiceImpl implements IQuestionService {
         if (totalElements <= 0){
             return TableDataInfo.empty();
         }
+
         List<QuestionES> contentList = questionESPage.getContent();
         List<QuestionVO> questionVOList = BeanUtil.copyToList(contentList, QuestionVO.class);
         return TableDataInfo.success(questionVOList, totalElements);
+    }
+
+    @Override
+    public QuestionDetailVO detail(Long questionId) {
+//        先从es查 在查数据库
+        QuestionES questionES = questionRepository.findById(questionId).orElse(null);
+        if (questionES != null){
+            return BeanUtil.copyProperties(questionES, QuestionDetailVO.class);
+        }
+        Question question = questionMapper.selectById(questionId);
+        if (question == null){
+            return null;
+        }
+
+        refreshQuestion();
+        return BeanUtil.copyProperties(question, QuestionDetailVO.class);
+    }
+
+    @Override
+    public String preQuestion(Long questionId) {
+        return null;
+    }
+
+    @Override
+    public String nextQuestion(Long questionId) {
+        return "";
     }
 
     private void refreshQuestion() {
