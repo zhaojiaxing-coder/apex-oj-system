@@ -5,6 +5,7 @@ import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.vo.LoginUserVO;
 import com.apexcode.friend.domain.user.dto.UserDTO;
+import com.apexcode.friend.domain.user.dto.UserUpdateDTO;
 import com.apexcode.friend.domain.user.vo.UserVO;
 import com.apexcode.friend.service.user.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,5 +48,11 @@ public class UserController extends BaseController {
     @GetMapping("/detail")
     public R<UserVO> detail() {
         return R.ok(userService.detail());
+    }
+
+//    上传更新文件 用 put
+    @PutMapping("/head-image/update")
+    public R<Void> updateHeadImage(@RequestBody UserUpdateDTO userUpdateDTO) {
+        return toR(userService.updateHeadImage(userUpdateDTO.getHeadImage()));
     }
 }
