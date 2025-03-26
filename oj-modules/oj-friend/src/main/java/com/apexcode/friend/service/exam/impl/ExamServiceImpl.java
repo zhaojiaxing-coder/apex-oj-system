@@ -2,6 +2,7 @@ package com.apexcode.friend.service.exam.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.constants.Constants;
+import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
@@ -58,6 +59,11 @@ public class ExamServiceImpl implements IExamService {
         return TableDataInfo.success(examVOList, total);
     }
 
+    @Override
+    public R<String> getFirstQuestion(Long examId) {
+        return null;
+    }
+
 //    private void assembleExamVOList(List<ExamVO> examVOList) {
 //        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
 //        List<Long> userExamIdList = examCacheManager.getAllUserExamList(userId);
@@ -70,4 +76,5 @@ public class ExamServiceImpl implements IExamService {
 //            }
 //        }
 //    }
+
 }

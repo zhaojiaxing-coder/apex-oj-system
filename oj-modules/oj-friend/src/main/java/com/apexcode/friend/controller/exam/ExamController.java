@@ -1,6 +1,7 @@
 package com.apexcode.friend.controller.exam;
 
 import com.apexcode.common.core.controller.BaseController;
+import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.friend.service.exam.IExamService;
@@ -16,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
  * @Date 2025/2/6 17:57
  * @Version 1.0
  **/
-
 @RestController
 @RequestMapping("/exam")
 public class ExamController extends BaseController {
@@ -32,5 +32,10 @@ public class ExamController extends BaseController {
     @GetMapping("/semiLogin/redis/list")
     public TableDataInfo redisList(ExamQueryDTO examQueryDTO){
         return examService.redisList(examQueryDTO);
+    }
+
+    @GetMapping("/getFirstQuestion")
+    public R<String> getFirstQuestion(Long examId){
+        return examService.getFirstQuestion(examId);
     }
 }
