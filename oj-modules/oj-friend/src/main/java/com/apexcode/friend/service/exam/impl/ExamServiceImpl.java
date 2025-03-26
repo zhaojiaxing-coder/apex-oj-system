@@ -60,7 +60,7 @@ public class ExamServiceImpl implements IExamService {
     }
 
     @Override
-    public R<String> getFirstQuestion(Long examId) {
+    public String getFirstQuestion(Long examId) {
         return null;
     }
 

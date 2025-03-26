@@ -19,5 +19,6 @@ public interface IExamService {
 
     TableDataInfo redisList(ExamQueryDTO examQueryDTO);
 
-    R<String> getFirstQuestion(Long examId);
+
+    String getFirstQuestion(Long examId);
 }

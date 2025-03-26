@@ -36,6 +36,6 @@ public class ExamController extends BaseController {
 
     @GetMapping("/getFirstQuestion")
     public R<String> getFirstQuestion(Long examId){
-        return examService.getFirstQuestion(examId);
+        return R.ok(examService.getFirstQuestion(examId));
     }
 }
