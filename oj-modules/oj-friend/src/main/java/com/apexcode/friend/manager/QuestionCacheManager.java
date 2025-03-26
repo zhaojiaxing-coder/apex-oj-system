@@ -5,7 +5,9 @@ import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.common.security.exception.ServiceException;
+import com.apexcode.friend.domain.exam.ExamQuestion;
 import com.apexcode.friend.domain.question.Question;
+import com.apexcode.friend.mapper.exam.ExamQuestionMapper;
 import com.apexcode.friend.mapper.question.QuestionMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
@@ -22,6 +24,8 @@ public class QuestionCacheManager {
 
     @Autowired
     private QuestionMapper questionMapper;
+
+
 
     public Long getListSize() {
         return redisService.getListSize(CacheConstants.QUESTION_LIST);
@@ -41,6 +45,8 @@ public class QuestionCacheManager {
         List<Long> questionIdList = questionList.stream().map(Question::getQuestionId).toList();
         redisService.rightPushAll(CacheConstants.QUESTION_LIST, questionIdList);
     }
+
+
 
     public Long preQuestion(Long questionId) {
 //        List<Long> list = redisService.getCacheListByRange(CacheConstants.QUESTION_LIST, 0, -1, Long.class);

@@ -2,7 +2,6 @@ package com.apexcode.friend.service.exam.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.constants.Constants;
-import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
@@ -61,7 +60,17 @@ public class ExamServiceImpl implements IExamService {
 
     @Override
     public String getFirstQuestion(Long examId) {
-        return null;
+        checkAndRefresh(examId);
+        return examCacheManager.getFirstQuestion(examId).toString();
+    }
+
+
+
+    private void checkAndRefresh(Long examId) {
+        Long listSize = examCacheManager.getExamQuestionListSize(examId);
+        if (listSize == null || listSize <= 0) {
+            examCacheManager.refreshExamQuestionCache(examId);
+        }
     }
 
 //    private void assembleExamVOList(List<ExamVO> examVOList) {

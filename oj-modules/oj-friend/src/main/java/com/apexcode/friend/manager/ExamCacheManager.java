@@ -8,9 +8,11 @@ import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.ExamListType;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.friend.domain.exam.Exam;
+import com.apexcode.friend.domain.exam.ExamQuestion;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.friend.domain.exam.vo.ExamVO;
 import com.apexcode.friend.mapper.exam.ExamMapper;
+import com.apexcode.friend.mapper.exam.ExamQuestionMapper;
 import com.apexcode.friend.mapper.user.UserExamMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.pagehelper.PageHelper;
@@ -34,6 +36,9 @@ public class ExamCacheManager {
 
     @Autowired
     private UserExamMapper userExamMapper;
+
+    @Autowired
+    private ExamQuestionMapper examQuestionMapper;
 
     public Long getListSize(Integer examListType, Long userId) {
         String examListKey = getExamListKey(examListType, userId);
@@ -95,6 +100,20 @@ public class ExamCacheManager {
         redisService.leftPushForList(userExamListKey, examId);
     }
 
+    public void refreshExamQuestionCache(Long examId){
+        List<ExamQuestion> examQuestionList = examQuestionMapper.selectList(new LambdaQueryWrapper<ExamQuestion>()
+                .select(ExamQuestion::getQuestionId)
+                .eq(ExamQuestion::getExamId, examId).orderByAsc(ExamQuestion::getQuestionOrder));
+
+        if (CollectionUtil.isEmpty(examQuestionList)) {
+            return;
+        }
+        List<Long> questionIdList = examQuestionList.stream().map(ExamQuestion::getQuestionId).toList();
+        redisService.rightPushAll(getExamQuestionListKey(examId), questionIdList);
+    }
+
+
+
     private List<ExamVO> getExamListByDB(ExamQueryDTO examQueryDTO) {
         PageHelper.startPage(examQueryDTO.getPageNum(), examQueryDTO.getPageSize());
         return examMapper.selectExamList(examQueryDTO);
@@ -150,6 +169,16 @@ public class ExamCacheManager {
 
     private String getExamRankListKey(Long examId) {
         return CacheConstants.EXAM_RANK_LIST + examId;
+    }
+
+    public Long getFirstQuestion(Long examId) {
+        String examQuestionListKey = getExamQuestionListKey(examId);
+        return redisService.indexForList(examQuestionListKey, 0, Long.class);
+    }
+
+    public Long getExamQuestionListSize(Long examId) {
+        String examQuestionListKey = getExamQuestionListKey(examId);
+        return redisService.getListSize(examQuestionListKey);
     }
 
 
