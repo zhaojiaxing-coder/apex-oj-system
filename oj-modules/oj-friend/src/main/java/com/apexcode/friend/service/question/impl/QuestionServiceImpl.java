@@ -10,6 +10,7 @@ import com.apexcode.friend.domain.question.es.QuestionES;
 import com.apexcode.friend.domain.question.vo.QuestionVO;
 import com.apexcode.friend.domain.user.vo.QuestionDetailVO;
 import com.apexcode.friend.elasticsearch.QuestionRepository;
+import com.apexcode.friend.manager.QuestionCacheManager;
 import com.apexcode.friend.mapper.question.QuestionMapper;
 import com.apexcode.friend.service.question.IQuestionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -36,6 +37,9 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Autowired
     private QuestionMapper questionMapper;
+
+    @Autowired
+    private QuestionCacheManager questionCacheManager;
 
     @Override
     public TableDataInfo list(QuestionQueryDTO questionQueryDTO) {
@@ -86,7 +90,11 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public String preQuestion(Long questionId) {
-        return null;
+        Long listSize = questionCacheManager.getListSize();
+        if (listSize == null || listSize <= 0) {
+            questionCacheManager.refreshCache();
+        }
+        return questionCacheManager.preQuestion(questionId).toString();
     }
 
     @Override

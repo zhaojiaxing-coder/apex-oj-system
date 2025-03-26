@@ -37,6 +37,7 @@ public class QuestionCacheManager {
         if (CollectionUtil.isEmpty(questionList)) {
             return;
         }
+
         List<Long> questionIdList = questionList.stream().map(Question::getQuestionId).toList();
         redisService.rightPushAll(CacheConstants.QUESTION_LIST, questionIdList);
     }
