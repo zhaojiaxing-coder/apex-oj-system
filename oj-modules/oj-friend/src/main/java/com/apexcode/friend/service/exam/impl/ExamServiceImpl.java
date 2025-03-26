@@ -65,7 +65,6 @@ public class ExamServiceImpl implements IExamService {
     }
 
 
-
     private void checkAndRefresh(Long examId) {
         Long listSize = examCacheManager.getExamQuestionListSize(examId);
         if (listSize == null || listSize <= 0) {
