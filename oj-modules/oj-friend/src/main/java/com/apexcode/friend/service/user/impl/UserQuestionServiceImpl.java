@@ -19,6 +19,7 @@ import com.apexcode.friend.elasticsearch.QuestionESRepository;
 import com.apexcode.friend.mapper.question.QuestionMapper;
 import com.apexcode.friend.service.user.IUserQuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ import java.util.List;
  * @Date 2025/3/28 12:47
  * @Version 1.0
  **/
+@Service
 public class UserQuestionServiceImpl implements IUserQuestionService {
     @Autowired
     private QuestionESRepository questionESRepository;
