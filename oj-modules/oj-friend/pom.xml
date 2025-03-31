@@ -48,6 +48,12 @@
             <version>${oj-common-file.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.apexcode</groupId>
+            <artifactId>oj-api</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
     </dependencies>
 
 </project>
