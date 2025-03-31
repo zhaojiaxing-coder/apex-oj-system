@@ -2,6 +2,7 @@ package com.apexcode.friend.service.user.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
+import com.apexcode.api.RemoteJudgeService;
 import com.apexcode.api.domain.dto.JudgeSubmitDTO;
 import com.apexcode.api.domain.vo.UserQuestionResultVO;
 import com.apexcode.common.core.constants.Constants;
@@ -35,6 +36,9 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
     @Autowired
     private QuestionMapper questionMapper;
 
+    @Autowired
+    private RemoteJudgeService remoteJudgeService;
+
     @Override
     public R<UserQuestionResultVO> submit(UserSubmitDTO submitDTO) {
 //        根据语言类型 执行对应方法
@@ -42,6 +46,7 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
         if (ProgramType.JAVA.getValue().equals(programType)){
             // 按照java逻辑处理
             JudgeSubmitDTO judgeSubmitDTO = buildJudgeSubmitDTO(submitDTO);
+            return remoteJudgeService.doJudgeJavaCode(judgeSubmitDTO);
         }
         throw new ServiceException(ResultCode.FAILED_NOT_SUPPORT_PROGRAM);
     }
