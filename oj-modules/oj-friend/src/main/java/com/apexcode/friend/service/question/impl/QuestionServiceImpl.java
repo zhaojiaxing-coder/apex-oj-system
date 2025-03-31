@@ -9,7 +9,7 @@ import com.apexcode.friend.domain.question.dto.QuestionQueryDTO;
 import com.apexcode.friend.domain.question.es.QuestionES;
 import com.apexcode.friend.domain.question.vo.QuestionVO;
 import com.apexcode.friend.domain.user.vo.QuestionDetailVO;
-import com.apexcode.friend.elasticsearch.QuestionRepository;
+import com.apexcode.friend.elasticsearch.QuestionESRepository;
 import com.apexcode.friend.manager.QuestionCacheManager;
 import com.apexcode.friend.mapper.question.QuestionMapper;
 import com.apexcode.friend.service.question.IQuestionService;
@@ -33,7 +33,7 @@ import java.util.List;
 @Service
 public class QuestionServiceImpl implements IQuestionService {
     @Autowired
-    private QuestionRepository questionRepository;
+    private QuestionESRepository questionESRepository;
 
     @Autowired
     private QuestionMapper questionMapper;
@@ -44,7 +44,7 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     public TableDataInfo list(QuestionQueryDTO questionQueryDTO) {
 //        先从es查 在查数据库
-        long count = questionRepository.count();
+        long count = questionESRepository.count();
         if (count <= 0) {
             refreshQuestion();
         }
@@ -54,13 +54,13 @@ public class QuestionServiceImpl implements IQuestionService {
         String keyword = questionQueryDTO.getKeyword();
         Page<QuestionES> questionESPage = null;
         if (difficulty == null && StrUtil.isEmpty(keyword)){
-            questionRepository.findAll(pageable);
+            questionESRepository.findAll(pageable);
         } else if (StrUtil.isEmpty(keyword)){
-            questionESPage = questionRepository.findQuestionByDifficulty(difficulty, pageable);
+            questionESPage = questionESRepository.findQuestionByDifficulty(difficulty, pageable);
         } else if (difficulty == null){
-            questionESPage = questionRepository.findByTitleOrContent(keyword, keyword, pageable);
+            questionESPage = questionESRepository.findByTitleOrContent(keyword, keyword, pageable);
         } else {
-            questionESPage = questionRepository.findByTitleOrContentAndDifficulty(keyword, keyword, difficulty, pageable);
+            questionESPage = questionESRepository.findByTitleOrContentAndDifficulty(keyword, keyword, difficulty, pageable);
         }
         long totalElements = questionESPage.getTotalElements();
         if (totalElements <= 0){
@@ -75,7 +75,7 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     public QuestionDetailVO detail(Long questionId) {
 //        先从es查 在查数据库
-        QuestionES questionES = questionRepository.findById(questionId).orElse(null);
+        QuestionES questionES = questionESRepository.findById(questionId).orElse(null);
         if (questionES != null){
             return BeanUtil.copyProperties(questionES, QuestionDetailVO.class);
         }
@@ -109,6 +109,6 @@ public class QuestionServiceImpl implements IQuestionService {
         }
 
         List<QuestionES> questionES = BeanUtil.copyToList(questions, QuestionES.class);
-        questionRepository.saveAll(questionES);
+        questionESRepository.saveAll(questionES);
     }
 }
