@@ -2,7 +2,7 @@ package com.apexcode.judge.config;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.FileUtil;
-import com.apexcode.common.core.enums.JudgeConstants;
+import com.apexcode.common.core.constants.JudgeConstants;
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.command.CreateContainerResponse;

@@ -1,4 +1,4 @@
-package com.apexcode.common.core.enums;
+package com.apexcode.common.core.constants;
 
 public class JudgeConstants {
 

@@ -7,7 +7,7 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.CodeRunStatus;
-import com.apexcode.common.core.enums.JudgeConstants;
+import com.apexcode.common.core.constants.JudgeConstants;
 import com.apexcode.judge.callback.DockerStartResultCallback;
 import com.apexcode.judge.callback.StatisticsCallback;
 import com.apexcode.judge.domain.CompileResult;

@@ -7,7 +7,7 @@ import com.apexcode.api.domain.dto.JudgeSubmitDTO;
 import com.apexcode.api.domain.vo.UserQuestionResultVO;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.CodeRunStatus;
-import com.apexcode.common.core.enums.JudgeConstants;
+import com.apexcode.common.core.constants.JudgeConstants;
 import com.apexcode.judge.domain.SandBoxExecuteResult;
 import com.apexcode.judge.domain.UserSubmit;
 import com.apexcode.judge.mapper.UserSubmitMapper;
