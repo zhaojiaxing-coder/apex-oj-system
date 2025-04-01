@@ -31,114 +31,133 @@ import java.util.concurrent.TimeUnit;
 public class SandboxPoolServiceImpl implements ISandboxPoolService {
 
     @Autowired
-    private DockerSandBoxPool sandBoxPool;
+    private DockerSandBoxPool sandBoxPool; // Docker沙箱池，用于管理容器
 
     @Autowired
-    private DockerClient dockerClient;
+    private DockerClient dockerClient; // Docker客户端，用于执行Docker命令
 
-    private String containerId;
+    private String containerId; // 当前使用的容器ID
 
-    private String userCodeFileName;
+    private String userCodeFileName; // 用户代码文件路径
 
     @Value("${sandbox.limit.time:5}")
-    private Long timeLimit;
+    private Long timeLimit; // 代码执行时间限制，默认5秒
 
+    /**
+     * 执行Java代码的主方法
+     * @param userId 用户ID
+     * @param userCode 用户提交的Java代码
+     * @param inputList 输入用例列表
+     * @return SandBoxExecuteResult 执行结果
+     */
     @Override
     public SandBoxExecuteResult exeJavaCode(Long userId, String userCode, List<String> inputList) {
-        containerId = sandBoxPool.getContainer();
-        createUserCodeFile(userCode);
-        //编译代码
+        containerId = sandBoxPool.getContainer(); // 从池中获取一个容器
+        createUserCodeFile(userCode); // 创建用户代码文件
+        // 编译代码
         CompileResult compileResult = compileCodeByDocker();
         if (!compileResult.isCompiled()) {
-            sandBoxPool.returnContainer(containerId);
-            deleteUserCodeFile();
+            sandBoxPool.returnContainer(containerId); // 编译失败，归还容器
+            deleteUserCodeFile(); // 删除代码文件
             return SandBoxExecuteResult.fail(CodeRunStatus.COMPILE_FAILED, compileResult.getExeMessage());
         }
-        //执行代码
+        // 执行代码
         return executeJavaCodeByDocker(inputList);
     }
 
-    //创建并返回用户代码的文件
+    /**
+     * 创建用户代码文件
+     * @param userCode 用户提交的代码内容
+     */
     private void createUserCodeFile(String userCode) {
-        String codeDir = sandBoxPool.getCodeDir(containerId);
+        String codeDir = sandBoxPool.getCodeDir(containerId); // 获取容器对应的代码目录
         log.info("user-pool路径信息：{}", codeDir);
         userCodeFileName = codeDir + File.separator + JudgeConstants.USER_CODE_JAVA_CLASS_NAME;
-        //如果文件之前存在，将之前的文件删除掉
+        // 如果文件已存在，先删除旧文件
         if (FileUtil.exist(userCodeFileName)) {
             FileUtil.del(userCodeFileName);
         }
-        FileUtil.writeString(userCode, userCodeFileName, Constants.UTF8);
+        FileUtil.writeString(userCode, userCodeFileName, Constants.UTF8); // 写入代码到文件
     }
 
-    //编译
-    //的使用docker编译
+    /**
+     * 使用Docker编译用户代码
+     * @return CompileResult 编译结果
+     */
     private CompileResult compileCodeByDocker() {
-        String cmdId = createExecCmd(JudgeConstants.DOCKER_JAVAC_CMD, null, containerId);
+        String cmdId = createExecCmd(JudgeConstants.DOCKER_JAVAC_CMD, null, containerId); // 创建编译命令
         DockerStartResultCallback resultCallback = new DockerStartResultCallback();
         CompileResult compileResult = new CompileResult();
         try {
             dockerClient.execStartCmd(cmdId)
                     .exec(resultCallback)
-                    .awaitCompletion();
+                    .awaitCompletion(); // 执行编译并等待完成
             if (CodeRunStatus.FAILED.equals(resultCallback.getCodeRunStatus())) {
                 compileResult.setCompiled(false);
-                compileResult.setExeMessage(resultCallback.getErrorMessage());
+                compileResult.setExeMessage(resultCallback.getErrorMessage()); // 设置错误信息
             } else {
                 compileResult.setCompiled(true);
             }
             return compileResult;
         } catch (InterruptedException e) {
-            //此处可以直接抛出 已做统一异常处理  也可再做定制化处理
-            throw new RuntimeException(e);
+            throw new RuntimeException(e); // 异常抛出，交由上层处理
         }
     }
 
+    /**
+     * 使用Docker执行Java代码
+     * @param inputList 输入用例列表
+     * @return SandBoxExecuteResult 执行结果
+     */
     private SandBoxExecuteResult executeJavaCodeByDocker(List<String> inputList) {
-        List<String> outList = new ArrayList<>(); //记录输出结果
-        long maxMemory = 0L;  //最大占用内存
-        long maxUseTime = 0L; //最大运行时间
-        //执行用户代码
+        List<String> outList = new ArrayList<>(); // 记录输出结果
+        long maxMemory = 0L;  // 最大占用内存
+        long maxUseTime = 0L; // 最大运行时间
+        // 对每个输入用例执行代码
         for (String inputArgs : inputList) {
             String cmdId = createExecCmd(JudgeConstants.DOCKER_JAVA_EXEC_CMD, inputArgs, containerId);
-            //执行代码
-            StopWatch stopWatch = new StopWatch();        //执行代码后开始计时
-            //执行情况监控
-            StatsCmd statsCmd = dockerClient.statsCmd(containerId); //启动监控
+            StopWatch stopWatch = new StopWatch(); // 计时器
+            StatsCmd statsCmd = dockerClient.statsCmd(containerId); // 启动资源监控
             StatisticsCallback statisticsCallback = statsCmd.exec(new StatisticsCallback());
-            stopWatch.start();
+            stopWatch.start(); // 开始计时
             DockerStartResultCallback resultCallback = new DockerStartResultCallback();
             try {
                 dockerClient.execStartCmd(cmdId)
                         .exec(resultCallback)
-                        .awaitCompletion(timeLimit, TimeUnit.SECONDS);
+                        .awaitCompletion(timeLimit, TimeUnit.SECONDS); // 执行代码并设置时间限制
                 if (CodeRunStatus.FAILED.equals(resultCallback.getCodeRunStatus())) {
-                    //未通过所有用例返回结果
-                    return SandBoxExecuteResult.fail(CodeRunStatus.NOT_ALL_PASSED);
+                    return SandBoxExecuteResult.fail(CodeRunStatus.NOT_ALL_PASSED); // 未通过所有用例
                 }
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-            stopWatch.stop();  //结束时间统计
-            statsCmd.close();  //结束docker容器执行统计
-            long userTime = stopWatch.getLastTaskTimeMillis(); //执行耗时
-            maxUseTime = Math.max(userTime, maxUseTime);       //记录最大的执行用例耗时
+            stopWatch.stop(); // 结束计时
+            statsCmd.close(); // 关闭监控
+            long userTime = stopWatch.getLastTaskTimeMillis(); // 获取本次执行耗时
+            maxUseTime = Math.max(userTime, maxUseTime); // 更新最大耗时
             Long memory = statisticsCallback.getMaxMemory();
             if (memory != null) {
-                maxMemory = Math.max(maxMemory, statisticsCallback.getMaxMemory()); //记录最大的执行用例占用内存
+                maxMemory = Math.max(maxMemory, memory); // 更新最大内存
             }
-            outList.add(resultCallback.getMessage().trim());   //记录正确的输出结果
+            outList.add(resultCallback.getMessage().trim()); // 记录输出
         }
-        sandBoxPool.returnContainer(containerId);
-        deleteUserCodeFile(); //清理文件
+        sandBoxPool.returnContainer(containerId); // 归还容器
+        deleteUserCodeFile(); // 清理文件
 
-        return getSanBoxResult(inputList, outList, maxMemory, maxUseTime); //封装结果
+        return getSanBoxResult(inputList, outList, maxMemory, maxUseTime); // 返回封装结果
     }
 
+    /**
+     * 创建Docker执行命令
+     * @param javaCmdArr 基础命令数组
+     * @param inputArgs 输入参数
+     * @param containerId 容器ID
+     * @return String 命令ID
+     */
     private String createExecCmd(String[] javaCmdArr, String inputArgs, String containerId) {
         if (!StrUtil.isEmpty(inputArgs)) {
-            //当入参不为空时拼接入参
-            String[] inputArray = inputArgs.split(" "); //入参
-            javaCmdArr = ArrayUtil.append(JudgeConstants.DOCKER_JAVA_EXEC_CMD, inputArray);
+            String[] inputArray = inputArgs.split(" "); // 分割输入参数
+            javaCmdArr = ArrayUtil.append(JudgeConstants.DOCKER_JAVA_EXEC_CMD, inputArray); // 拼接命令
         }
         ExecCreateCmdResponse cmdResponse = dockerClient.execCreateCmd(containerId)
                 .withCmd(javaCmdArr)
@@ -149,15 +168,25 @@ public class SandboxPoolServiceImpl implements ISandboxPoolService {
         return cmdResponse.getId();
     }
 
+    /**
+     * 封装沙箱执行结果
+     * @param inputList 输入用例列表
+     * @param outList 输出结果列表
+     * @param maxMemory 最大内存占用
+     * @param maxUseTime 最大执行时间
+     * @return SandBoxExecuteResult 执行结果对象
+     */
     private SandBoxExecuteResult getSanBoxResult(List<String> inputList, List<String> outList,
                                                  long maxMemory, long maxUseTime) {
         if (inputList.size() != outList.size()) {
-            //输入用例数量 不等于 输出用例数量  属于执行异常
             return SandBoxExecuteResult.fail(CodeRunStatus.NOT_ALL_PASSED, outList, maxMemory, maxUseTime);
         }
         return SandBoxExecuteResult.success(CodeRunStatus.SUCCEED, outList, maxMemory, maxUseTime);
     }
 
+    /**
+     * 删除用户代码文件
+     */
     private void deleteUserCodeFile() {
         FileUtil.del(userCodeFileName);
     }
