@@ -50,7 +50,7 @@ public class UserController extends BaseController {
         return R.ok(userService.detail());
     }
 
-//    上传更新文件 用 put
+//    上传更新文件 用 put   put 用于更新资源
     @PutMapping("/head-image/update")
     public R<Void> updateHeadImage(@RequestBody UserUpdateDTO userUpdateDTO) {
         return toR(userService.updateHeadImage(userUpdateDTO.getHeadImage()));

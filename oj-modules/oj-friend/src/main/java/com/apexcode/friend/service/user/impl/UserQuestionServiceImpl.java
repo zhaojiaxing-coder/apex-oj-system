@@ -1,22 +1,29 @@
 package com.apexcode.friend.service.user.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson2.JSON;
 import com.apexcode.api.RemoteJudgeService;
+import com.apexcode.api.domain.UserExeResult;
 import com.apexcode.api.domain.dto.JudgeSubmitDTO;
 import com.apexcode.api.domain.vo.UserQuestionResultVO;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.enums.ProgramType;
+import com.apexcode.common.core.enums.QuestionResType;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.friend.domain.question.Question;
 import com.apexcode.friend.domain.question.QuestionCase;
 import com.apexcode.friend.domain.question.es.QuestionES;
+import com.apexcode.friend.domain.user.UserSubmit;
 import com.apexcode.friend.domain.user.dto.UserSubmitDTO;
 import com.apexcode.friend.elasticsearch.QuestionESRepository;
 import com.apexcode.friend.mapper.question.QuestionMapper;
+import com.apexcode.friend.mapper.user.UserSubmitMapper;
+import com.apexcode.friend.rabbitmq.JudgeProducer;
 import com.apexcode.friend.service.user.IUserQuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -41,6 +48,12 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
     @Autowired
     private RemoteJudgeService remoteJudgeService;
 
+    @Autowired
+    private JudgeProducer judgeProducer;
+
+    @Autowired
+    private UserSubmitMapper userSubmitMapper;
+
     @Override
     public R<UserQuestionResultVO> submit(UserSubmitDTO submitDTO) {
 //        根据语言类型 执行对应方法
@@ -51,6 +64,35 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
             return remoteJudgeService.doJudgeJavaCode(judgeSubmitDTO);
         }
         throw new ServiceException(ResultCode.FAILED_NOT_SUPPORT_PROGRAM);
+    }
+
+    @Override
+    public boolean rabbitSubmit(UserSubmitDTO submitDTO) {
+        Integer programType = submitDTO.getProgramType();
+        if (ProgramType.JAVA.getValue().equals(programType)) {
+            //按照java逻辑处理
+            JudgeSubmitDTO judgeSubmitDTO = buildJudgeSubmitDTO(submitDTO);
+            judgeProducer.produceMsg(judgeSubmitDTO);
+            return true;
+        }
+        throw new ServiceException(ResultCode.FAILED_NOT_SUPPORT_PROGRAM);
+    }
+
+    @Override
+    public UserQuestionResultVO exeResult(Long examId, Long questionId, String currentTime) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        UserSubmit userSubmit = userSubmitMapper.selectCurrentUserSubmit(userId, examId, questionId, currentTime);
+        UserQuestionResultVO resultVO = new UserQuestionResultVO();
+        if (userSubmit != null) {
+            resultVO.setPass(QuestionResType.IN_JUDGE.getValue());
+        }else {
+            resultVO.setPass(userSubmit.getPass());
+            resultVO.setExeMessage(userSubmit.getExeMessage());
+            if (StrUtil.isNotEmpty(userSubmit.getCaseJudgeRes())) {
+                resultVO.setUserExeResultList(JSON.parseArray(userSubmit.getCaseJudgeRes(), UserExeResult.class));
+            }
+        }
+        return resultVO;
     }
 
     /**

@@ -4,6 +4,7 @@ import com.apexcode.common.core.constants.HttpConstants;
 import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.R;
 import com.apexcode.common.core.domain.TableDataInfo;
+import com.apexcode.friend.aspect.CheckUserStatus;
 import com.apexcode.friend.domain.exam.dto.ExamDTO;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.friend.service.user.IUserExamService;
@@ -24,6 +25,7 @@ public class UserExamController extends BaseController {
     @Autowired
     private IUserExamService userExamService;
 
+    @CheckUserStatus
     @PostMapping("/enter")
     public R<Void> enter(@RequestHeader(HttpConstants.AUTHENTICATION) String token,
                          @RequestBody ExamDTO examDTO) {
