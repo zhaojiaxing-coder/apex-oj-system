@@ -5,7 +5,9 @@ import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.job.domain.exam.Exam;
+import com.apexcode.job.domain.user.UserScore;
 import com.apexcode.job.mapper.exam.ExamMapper;
+import com.apexcode.job.mapper.user.UserSubmitMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +33,9 @@ public class ExamXxlJob {
 
     @Autowired
     private ExamMapper examMapper;
+
+    @Autowired
+    private UserSubmitMapper userSubmitMapper;
 
     @Autowired
     private RedisService redisService;
@@ -69,7 +74,7 @@ public class ExamXxlJob {
             return;
         }
         Set<Long> examIdSet = examList.stream().map(Exam::getExamId).collect(Collectors.toSet());
-
+        List<UserScore> userScores = userSubmitMapper.selectUserScoreList(examIdSet);
     }
 
     public void refreshCache(List<Exam> examList, String examListKey) {
