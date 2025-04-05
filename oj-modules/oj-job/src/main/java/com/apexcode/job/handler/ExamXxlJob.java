@@ -13,10 +13,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @ClassName ExamXxlJob
@@ -55,6 +54,22 @@ public class ExamXxlJob {
 
         refreshCache(historyList, CacheConstants.EXAM_HISTORY_LIST);
         log.info("*** examListOrganizeHandler 统计结束 ***");
+    }
+
+    @XxlJob("examResultHandler")
+    public void examResultHandler() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime minusDateTime = now.minusDays(1); // 昨天
+        List<Exam> examList = examMapper.selectList(new LambdaQueryWrapper<Exam>()
+                .select(Exam::getExamId, Exam::getTitle)
+                .eq(Exam::getStatus, Constants.TRUE)
+                .ge(Exam::getEndTime, minusDateTime)
+                .le(Exam::getEndTime, now));
+        if (CollectionUtil.isEmpty(examList)) {
+            return;
+        }
+        Set<Long> examIdSet = examList.stream().map(Exam::getExamId).collect(Collectors.toSet());
+
     }
 
     public void refreshCache(List<Exam> examList, String examListKey) {
