@@ -18,6 +18,7 @@ import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.security.service.TokenService;
 import com.apexcode.friend.domain.user.User;
 import com.apexcode.friend.domain.user.dto.UserDTO;
+import com.apexcode.friend.domain.user.dto.UserUpdateDTO;
 import com.apexcode.friend.domain.user.vo.UserVO;
 import com.apexcode.friend.manager.UserCacheManager;
 import com.apexcode.friend.mapper.user.UserMapper;
@@ -219,9 +220,29 @@ public class UserServiceImpl implements IUserService {
     }
 
 //    @Override
-//    public int edit(UserUpdateDTO userUpdateDTO) {
-//
-//    }
+    public int edit(UserUpdateDTO userUpdateDTO) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null) {
+            throw new ServiceException(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new ServiceException(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+        user.setNickName(userUpdateDTO.getNickName());
+        user.setSex(userUpdateDTO.getSex());
+        user.setSchoolName(userUpdateDTO.getSchoolName());
+        user.setMajorName(userUpdateDTO.getMajorName());
+        user.setPhone(userUpdateDTO.getPhone());
+        user.setEmail(userUpdateDTO.getEmail());
+        user.setWechat(userUpdateDTO.getWechat());
+        user.setIntroduce(userUpdateDTO.getIntroduce());
+        //更新用户缓存
+        userCacheManager.refreshUser(user);
+        tokenService.refreshLoginUser(user.getNickName(),user.getHeadImage(),
+                ThreadLocalUtil.get(Constants.USER_KEY, String.class));
+        return userMapper.updateById(user);
+    }
 
     @NotNull
     private User loginUser(String phone) {

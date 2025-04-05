@@ -6,6 +6,7 @@ import com.apexcode.system.domain.user.User;
 import com.apexcode.system.domain.user.dto.UserDTO;
 import com.apexcode.system.domain.user.dto.UserQueryDTO;
 import com.apexcode.system.domain.user.vo.UserVO;
+import com.apexcode.system.manager.UserCacheManager;
 import com.apexcode.system.mapper.user.UserMapper;
 import com.apexcode.system.service.user.IUserService;
 import com.github.pagehelper.PageHelper;
@@ -28,11 +29,15 @@ public class UserServiceImpl implements IUserService {
     @Autowired
     private UserMapper userMapper;
 
+    @Autowired
+    private UserCacheManager userCacheManager;
+
     @Override
     public List<UserVO> list(UserQueryDTO userQueryDTO) {
         PageHelper.startPage(userQueryDTO.getPageNum(), userQueryDTO.getPageSize());
         return userMapper.selectUserList(userQueryDTO);
     }
+
 
     @Override
     public int updateStatus(UserDTO userDTO) {
@@ -41,7 +46,7 @@ public class UserServiceImpl implements IUserService {
             throw new ServiceException(ResultCode.FAILED_USER_NOT_EXISTS);
         }
         user.setStatus(userDTO.getStatus());
-//        userCacheManager.updateStatus(user.getUserId(), userDTO.getStatus());
+        userCacheManager.updateStatus(user.getUserId(), userDTO.getStatus());
         return userMapper.updateById(user);
     }
 }
