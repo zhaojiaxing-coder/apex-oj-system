@@ -1,13 +1,19 @@
 package com.apexcode.job.handler;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.redis.service.RedisService;
 import com.apexcode.job.domain.exam.Exam;
+import com.apexcode.job.domain.message.Message;
+import com.apexcode.job.domain.message.MessageText;
+import com.apexcode.job.domain.message.vo.MessageTextVO;
 import com.apexcode.job.domain.user.UserScore;
 import com.apexcode.job.mapper.exam.ExamMapper;
+import com.apexcode.job.mapper.user.UserExamMapper;
 import com.apexcode.job.mapper.user.UserSubmitMapper;
+import com.apexcode.job.service.IMessageTextService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +41,16 @@ public class ExamXxlJob {
     private ExamMapper examMapper;
 
     @Autowired
+    private UserExamMapper userExamMapper;
+
+    @Autowired
     private UserSubmitMapper userSubmitMapper;
+
+    @Autowired
+    private IMessageTextService messageTextService;
+
+    @Autowired
+    private IMessageTextService messageService;
 
     @Autowired
     private RedisService redisService;
@@ -74,8 +89,67 @@ public class ExamXxlJob {
             return;
         }
         Set<Long> examIdSet = examList.stream().map(Exam::getExamId).collect(Collectors.toSet());
-        List<UserScore> userScores = userSubmitMapper.selectUserScoreList(examIdSet);
+        List<UserScore> userScoreList = userSubmitMapper.selectUserScoreList(examIdSet);
+        Map<Long, List<UserScore>> userScoreMap = userScoreList.stream().collect(Collectors.groupingBy(UserScore::getExamId));
+        createMessage(examList, userScoreMap);
     }
+
+    private void createMessage(List<Exam> examList, Map<Long, List<UserScore>> userScoreMap) {
+        List<MessageText> messageTextList = new ArrayList<>();
+        List<Message> messageList = new ArrayList<>();
+        for (Exam exam : examList) {
+            Long examId = exam.getExamId();
+            List<UserScore> userScoreList = userScoreMap.get(examId);
+            int totalUser = userScoreList.size();
+            int examRank = 1;
+            for (UserScore userScore : userScoreList) {
+                String msgTitle = exam.getTitle() + "——排名情况";
+                String msgContent = "您所参与的竞赛：" + exam.getTitle()
+                        + "，本次参与竞赛一共" + totalUser + "人， 您排名第" + examRank + "名！";
+                userScore.setExamRank(examRank);
+                MessageText messageText = new MessageText();
+                messageText.setMessageTitle(msgTitle);
+                messageText.setMessageContent(msgContent);
+                messageText.setCreateBy(Constants.SYSTEM_USER_ID);
+                messageTextList.add(messageText);
+                Message message = new Message();
+                message.setSendId(Constants.SYSTEM_USER_ID);
+                message.setCreateBy(Constants.SYSTEM_USER_ID);
+                message.setRecId(userScore.getUserId());
+                messageList.add(message);
+                examRank++;
+            }
+            userExamMapper.updateUserScoreAndRank(userScoreList);
+            redisService.rightPushAll(getExamRankListKey(examId), userScoreList);
+        }
+
+        messageTextService.batchInsert(messageTextList);
+        Map<String, MessageTextVO> messageTextVOMap = new HashMap<>();
+        for (int i = 0; i < messageTextList.size(); i++) {
+            MessageText messageText = messageTextList.get(i);
+            MessageTextVO messageTextVO = new MessageTextVO();
+            BeanUtil.copyProperties(messageText, messageTextVO);
+            String msgDetailKey = getMsgDetailKey(messageText.getTextId());
+            messageTextVOMap.put(msgDetailKey, messageTextVO);
+            Message message = messageList.get(i);
+            message.setTextId(messageText.getTextId());
+        }
+        messageService.batchInsert(messageList);
+
+        //redis 操作
+        Map<Long, List<Message>> userMsgMap = messageList.stream().collect(Collectors.groupingBy(Message::getRecId));
+        Iterator<Map.Entry<Long, List<Message>>> iterator = userMsgMap.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Long, List<Message>> entry = iterator.next();
+            Long recId = entry.getKey();
+            String userMsgListKey = getUserMsgListKey(recId);
+            List<Long> userMsgTextIdList = entry.getValue().stream().map(Message::getTextId).toList();
+            redisService.rightPushAll(userMsgListKey, userMsgTextIdList);
+        }
+        redisService.multiSet(messageTextVOMap);
+    }
+
+
 
     public void refreshCache(List<Exam> examList, String examListKey) {
         if (CollectionUtil.isEmpty(examList)) {
