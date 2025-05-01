@@ -12,7 +12,6 @@ import java.util.List;
 @Service
 @Slf4j
 public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService {
-
     @Override
     public boolean batchInsert(List<Message> messageList) {
         return saveBatch(messageList);
