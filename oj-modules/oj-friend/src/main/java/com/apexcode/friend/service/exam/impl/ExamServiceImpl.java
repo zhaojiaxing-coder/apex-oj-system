@@ -38,7 +38,7 @@ public class  ExamServiceImpl implements IExamService {
     }
 
     @Override
-    public synchronized TableDataInfo redisList(ExamQueryDTO examQueryDTO) {
+    public  TableDataInfo redisList(ExamQueryDTO examQueryDTO) {
         //从redis当中获取  竞赛列表的数据
         Long total = examCacheManager.getListSize(examQueryDTO.getType(), null);
         List<ExamVO> examVOList;
