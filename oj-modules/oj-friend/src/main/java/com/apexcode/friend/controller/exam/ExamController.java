@@ -7,6 +7,7 @@ import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.friend.service.exam.IExamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,4 +39,6 @@ public class ExamController extends BaseController {
     public R<String> getFirstQuestion(Long examId){
         return R.ok(examService.getFirstQuestion(examId));
     }
+
+  
 }

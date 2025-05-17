@@ -1,9 +1,7 @@
 package com.apexcode.friend.service.exam.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
-import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.domain.TableDataInfo;
-import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
 import com.apexcode.friend.domain.exam.vo.ExamVO;
 import com.apexcode.friend.manager.ExamCacheManager;
