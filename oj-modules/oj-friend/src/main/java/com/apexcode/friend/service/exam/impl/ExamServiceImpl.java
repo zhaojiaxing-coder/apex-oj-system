@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * @ClassName ExamServiceImpl
@@ -22,7 +23,7 @@ import java.util.List;
  * @Version 1.0
  **/
 @Service
-public class ExamServiceImpl implements IExamService {
+public class  ExamServiceImpl implements IExamService {
 
     @Autowired
     private ExamMapper examMapper;
@@ -37,7 +38,7 @@ public class ExamServiceImpl implements IExamService {
     }
 
     @Override
-    public TableDataInfo redisList(ExamQueryDTO examQueryDTO) {
+    public synchronized TableDataInfo redisList(ExamQueryDTO examQueryDTO) {
         //从redis当中获取  竞赛列表的数据
         Long total = examCacheManager.getListSize(examQueryDTO.getType(), null);
         List<ExamVO> examVOList;
