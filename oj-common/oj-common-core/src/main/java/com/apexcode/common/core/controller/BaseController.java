@@ -21,7 +21,6 @@ public class BaseController {
 
 
     public TableDataInfo getTableDataInfo(List<?> list) {
-        //list == null || list.isEmpty()
         if (CollectionUtil.isEmpty(list)) {
             return TableDataInfo.empty();
         }
