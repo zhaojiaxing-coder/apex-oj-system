@@ -23,7 +23,7 @@ varchar 动态分配空间 varchar(10)
 create table tb_question(
                         question_id bigint unsigned not null comment '题目id',
                         title varchar(50) not null  comment '题目标题',
-                        difficulty tinyint not null comment '题目难度1:简单  2：中等 3：困难',
+                        difficulty tinyint not null comment '题目难度 1:简单  2：中等 3：困难',
                         time_limit int not null comment '时间限制',
                         space_limit int not null comment '空间限制',
                         content varchar(1000) not null comment '题目内容',
