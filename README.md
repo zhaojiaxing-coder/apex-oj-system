@@ -1,46 +1,257 @@
-# Apex OJ · 微服务在线判题平台
+# Apex OJ
 
-> Spring Cloud 微服务架构的在线编程判题（OJ）系统，覆盖题目管理、代码提交、自动判题与排名展示全链路。
+<p align="center">
+  <b>把一段不可信代码安全地跑完，再把可信的结果还给你。</b><br/>
+  <sub>微服务在线判题平台 · 题库 / 竞赛 / 提交 / 隔离评测 / 赛后排名</sub>
+</p>
+
+<p align="center">
+  <a href="https://gitee.com/have-a-cup-of-java11/apex-oj-system"><img src="https://gitee.com/have-a-cup-of-java11/apex-oj-system/badge/star.svg?theme=dark" alt="Gitee Star"></a>
+  <a href="https://gitee.com/have-a-cup-of-java11/apex-oj-system"><img src="https://gitee.com/have-a-cup-of-java11/apex-oj-system/badge/fork.svg?theme=dark" alt="Gitee Fork"></a>
+  <br/>
+  <img src="https://img.shields.io/badge/Java-17-orange?style=flat-square&logo=openjdk&logoColor=white" alt="Java 17">
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.0.1-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.0.1">
+  <img src="https://img.shields.io/badge/Spring%20Cloud-2022.0-6DB33F?style=flat-square" alt="Spring Cloud 2022">
+  <img src="https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 8">
+  <img src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis">
+  <img src="https://img.shields.io/badge/RabbitMQ-3.x-FF6600?style=flat-square&logo=rabbitmq&logoColor=white" alt="RabbitMQ">
+  <img src="https://img.shields.io/badge/Elasticsearch-8.x-005571?style=flat-square&logo=elasticsearch&logoColor=white" alt="Elasticsearch">
+  <img src="https://img.shields.io/badge/Docker-Sandbox-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Sandbox">
+</p>
+
+<p align="center">
+  <sub><code>1</code> 个网关 · <code>4</code> 个业务服务 · <code>9</code> 个公共组件 · <code>187</code> 个 Java 源文件 · <code>9</code> 张表</sub>
+</p>
+
+---
 
 ## 项目简介
 
-基于 **Spring Cloud** 微服务架构构建的在线判题平台：按职责拆分网关、业务模块与公共组件，评测链路独立部署，面向算法竞赛与教学场景提供稳定、可扩展的判题服务。
+Apex OJ 是一个面向算法竞赛与教学场景的微服务在线判题系统，覆盖题库管理、竞赛报名、代码提交、隔离评测、结果回查与赛后排名。
 
-## 🏗️ 架构设计
+它不是把 `javac` 包进 `try-catch` 的增删改查项目。判题系统真正要处理的是三个问题：
 
+- **用户代码不可信**：死循环、无限申请内存、读文件、连外网，都要被容器边界挡住；
+- **判题耗时长**：不能占住 HTTP 线程，否则一次突发提交就可能把连接与线程打满；
+- **中文题干难检索**：`LIKE '%关键词%'` 没有分词，也做不了关键词与难度的组合过滤。
+
+对应地，系统把**执行、时间、检索**三条边界，分别交给 Docker 沙箱、RabbitMQ 与 Elasticsearch。
+
+## 项目亮点
+
+- **隔离评测**：Docker 容器池，禁用网络、只读根文件系统、限制内存 / CPU / 单用例运行时长。
+- **异步判题**：RabbitMQ 解耦提交与执行，判题服务可独立扩容；同时保留 OpenFeign 同步链路，便于即时回显。
+- **可撤销会话**：JWT 负责“你是谁”，Redis 负责“你还在不在”；登出、封禁等会话失效立即生效。
+- **中文检索**：Elasticsearch + IK 分词，支持关键词、难度与组合过滤。
+- **离线结算**：XXL-JOB 在赛后统一计算排名、回填成绩、生成站内消息。
+- **微服务骨架**：网关 / 管理端 / 用户端 / 判题 / 定时任务职责分离，公共能力沉到 9 个公共组件。
+
+## 系统架构
+
+```mermaid
+flowchart TB
+  Client["客户端"] --> Gateway["oj-gateway<br/>JWT + Redis 会话 + 角色隔离"]
+
+  Gateway -->|"/system/**"| System["oj-system<br/>管理员端"]
+  Gateway -->|"/friend/**"| Friend["oj-friend<br/>用户端"]
+
+  Friend -->|"OpenFeign 同步判题"| Judge["oj-judge<br/>判题服务"]
+  Friend -->|"RabbitMQ 异步判题"| MQ[("oj-work-queue")]
+  MQ --> Judge
+
+  Judge --> Pool["Docker 沙箱池<br/>openjdk:8-jdk-alpine"]
+
+  System --> MySQL[("MySQL 8")]
+  Friend --> MySQL
+  Judge --> MySQL
+  Job["oj-job<br/>XXL-JOB"] --> MySQL
+
+  Friend --> ES[("Elasticsearch<br/>idx_question + IK")]
+  Gateway --> Redis[("Redis")]
+  System --> Redis
+  Friend --> Redis
+  Job --> Redis
+
+  Friend --> OSS[("阿里云 OSS")]
+  Friend --> SMS["阿里云短信"]
+
+  Nacos["Nacos<br/>注册中心 / 配置中心"] -.-> Gateway
+  Nacos -.-> System
+  Nacos -.-> Friend
+  Nacos -.-> Judge
+  Nacos -.-> Job
 ```
-oj-gateway ───── 统一网关（路由 / 鉴权）
-   │
-   ├── oj-api ────────── 对外接口层
-   │
-   ├── oj-modules ────── 业务模块
-   │     ├── oj-system   系统管理 / 题目管理
-   │     ├── oj-judge    判题评测（核心链路）
-   │     ├── oj-friend   用户社交 / 互动
-   │     └── oj-job      定时任务
-   │
-   ├── oj-common ─────── 公共组件（工具 / 通用模型）
-   │
-   └── deploy ────────── 部署脚本 + 初始化 SQL
+
+| 模块 | 职责 | 关键实现 |
+|---|---|---|
+| `oj-api` | 服务间契约：Feign 接口与跨服务 DTO | `RemoteJudgeService`、`JudgeSubmitDTO` |
+| `oj-gateway` | 统一入口、JWT 验签、Redis 会话校验、路径级角色隔离 | `AuthFilter` |
+| `oj-system` | 管理员端：管理员、用户、题目、竞赛 | `SysUserController`、`QuestionController`、`ExamController` |
+| `oj-friend` | 用户端：短信登录、题库检索、提交、竞赛报名、文件上传 | `UserQuestionServiceImpl`、`JudgeProducer` |
+| `oj-judge` | 沙箱池、编译执行、判题、结果落库 | `DockerSandBoxPool`、`SandboxPoolServiceImpl`、`JudgeServiceImpl` |
+| `oj-job` | 竞赛列表刷新、赛后成绩与排名、站内消息 | `ExamXxlJob` |
+| `oj-common` | 9 个公共组件：core / security / redis / mybatis / rabbitmq / elasticsearch / file / message / swagger | — |
+
+## 判题链路
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as 客户端
+  participant G as oj-gateway
+  participant F as oj-friend
+  participant MQ as RabbitMQ
+  participant J as oj-judge
+  participant D as Docker Sandbox
+  participant DB as MySQL
+
+  C->>G: POST /friend/user/question/rabbit/submit
+  G->>G: 验签 + Redis 会话 + 角色校验
+  G->>F: 转发
+  F->>F: 取题（ES 优先 / MySQL 兜底）<br/>拼接 main 函数
+  F->>MQ: 投递 JudgeSubmitDTO
+  F-->>C: 受理成功
+  MQ->>J: 消费 oj-work-queue
+  J->>D: 借容器 → javac → 逐用例 java
+  D-->>J: stdout + 峰值内存 + 耗时
+  J->>J: 逐行比对 + 时间 / 空间校验
+  J->>DB: 覆盖写最新提交结果
+  C->>G: GET /friend/user/question/exe/result
+  G->>F: 转发
+  F->>DB: 查询最近一次提交
+  F-->>C: pass / exeMessage / 用例明细
 ```
 
-## ✨ 核心特性
+提交有两条路径，共用同一个判题实现：
 
-- **微服务拆分**：网关 / 业务 / 公共三层解耦，独立演进；
-- **独立评测链路**：判题模块职责单一，便于横向扩展；
-- **完整业务闭环**：题目管理 → 代码提交 → 自动判题 → 排名展示；
-- **开箱部署**：`deploy/` 提供初始化 SQL 与部署配置。
+| 路径 | 传输方式 | 适用场景 |
+|---|---|---|
+| 同步 | OpenFeign 直连 `oj-judge` | 调试、需要立即拿到结果 |
+| 异步 | RabbitMQ `oj-work-queue` | 正式提交、把判题从请求线程剥离 |
+| 回查 | 查询 MySQL 最近一次提交 | 异步提交后的结果轮询 |
 
-## 🚀 快速开始
+## 核心设计
+
+### 执行边界：容器池 + 最小权限
+
+判题服务启动时预热若干沙箱容器，用阻塞队列做租借与归还。一次判题依次经历：取容器 → 写入 `Solution.java` → `javac` → 逐用例执行 → 收集输出与资源占用 → 清理代码 → 归还容器。
+
+容器的约束在创建时一次性收紧：**禁用网络、只读根文件系统、限制内存与 swap、限制 CPU 核数、单用例执行超时**。用户代码只挂载在独立目录中，容器之间不共享。
+
+**为什么池化，而不是一次提交一个容器？** 容器创建与镜像拉取是判题链路里最贵的一步。池化把这段成本挪到服务启动时，单次判题只剩编译与执行。代价是隔离粒度从“提交级”降到“容器级”——同一个容器会先后服务多个提交。如果判题对象来自完全不可信的多租户，应该换成一次提交一个容器，或使用 gVisor / Firecracker 这类更强隔离的运行时。
+
+> 另外，Docker 守护进程本身是特权面，Remote API 只应开在本机或受控内网。
+
+### 时间边界：同步与异步并行
+
+同步链路让请求线程直接等判题结果，实现简单，但会把判题耗时压到 HTTP 连接上；异步链路把提交投进 MQ，判题服务按自己的节奏消费，前端轮询结果。两条链路共用同一套沙箱与判定逻辑，差别只在传输方式。
+
+异步链路的意义不止“解耦”：它让提交峰值可以先落到队列里，判题服务挂了也不会丢已经受理的任务（队列持久化）。代价是结果不再是即时的，需要客户端主动回查。
+
+### 身份边界：JWT 负责身份，Redis 负责会话
+
+Token 中只放用户 ID 与一个随机 `userKey`，真正的会话信息放在 Redis。网关先校验 JWT 签名，再确认 Redis 中的会话仍然存在，最后按路径判断角色：`/system` 只放管理员，`/friend` 只放普通用户。
+
+**为什么不只用 JWT？** JWT 一旦签发就无法撤回，而登出、封禁、角色变更都需要“立刻失效”。Redis 提供这个开关，代价是每个请求多一次 Redis 查询。当前规模下这个代价可接受；更大规模可以换成短时效 JWT + refresh token，或用本地缓存加失效广播。
+
+### 检索与结算：读模型与离线聚合
+
+题库检索走 Elasticsearch：`title` / `content` 使用 IK 分词，`difficulty` 做精确过滤，支持“关键词 / 难度 / 关键词 + 难度”等组合。MySQL 仍是真相源，ES 为空时从 MySQL 回填；上一题 / 下一题则用 Redis 列表保存题目顺序，避免频繁查库。
+
+排名不放在读请求里。`oj-job` 通过 XXL-JOB 在赛后扫描竞赛提交，聚合分数、排序、回填 `tb_user_exam`，并批量生成站内消息。一次排名要扫竞赛内全部提交，放在请求里既慢又有并发竞态；离线批处理给的是一个稳定快照，代价是排名有结算延迟。
+
+## 技术选型
+
+| 层 | 选型 | 解决什么 |
+|---|---|---|
+| 接入 | Spring Cloud Gateway · Nacos · OpenFeign · LoadBalancer | 统一入口、服务发现、服务间调用 |
+| 业务 | Spring Boot 3.0.1 · MyBatis-Plus · PageHelper | 分层业务、条件查询、分页 |
+| 会话 / 缓存 | Redis · Spring Data Redis | 可撤销会话、题目 / 竞赛 / 消息缓存、验证码与限流计数 |
+| 异步 | RabbitMQ · Jackson 消息转换 | 判题任务解耦、提交削峰 |
+| 检索 | Elasticsearch 8 · IK 分词 | 中文题干全文检索、难度组合过滤 |
+| 沙箱 | docker-java · `openjdk:8-jdk-alpine` | 隔离编译与执行、资源限制 |
+| 调度 | XXL-JOB 2.4 | 竞赛列表刷新、赛后结算 |
+| 存储 | MySQL 8 · 阿里云 OSS | 结构化数据、头像与图片 |
+| 安全 | JWT（jjwt）· BCrypt · 阿里云短信 | 令牌、管理员密码、手机验证码登录 |
+| 文档 | Springdoc OpenAPI | 接口文档 |
+| 工具 | Hutool · Fastjson2 · TransmittableThreadLocal | 常用工具、JSON、线程上下文传递 |
+
+## 项目结构
+
+```text
+apex-oj-system/
+├── oj-api/                          Feign 契约与跨服务 DTO
+├── oj-common/
+│   ├── oj-common-core/              统一响应、常量、枚举、JWT 工具
+│   ├── oj-common-security/          拦截器、ThreadLocal、全局异常
+│   ├── oj-common-redis/             RedisTemplate 与 JSON 序列化
+│   ├── oj-common-mybatis/           MyBatis-Plus 配置、审计字段填充
+│   ├── oj-common-rabbitmq/          队列声明、JSON 消息转换
+│   ├── oj-common-elasticsearch/     ES 依赖与配置
+│   ├── oj-common-file/              阿里云 OSS
+│   ├── oj-common-message/           阿里云短信
+│   └── oj-common-swagger/           OpenAPI 文档
+├── oj-gateway/                      统一入口、鉴权过滤器
+├── oj-modules/
+│   ├── oj-system/                   管理端：管理员 / 用户 / 题目 / 竞赛
+│   ├── oj-friend/                   用户端：登录 / 题库 / 提交 / 报名 / 文件
+│   ├── oj-judge/                    沙箱池 / 编译执行 / 判题
+│   └── oj-job/                      XXL-JOB 任务
+└── deploy/
+    ├── init.sql                     表结构初始化
+    └── dev/elasticSearch/           IK 分词插件
+```
+
+## 快速开始
+
+**环境要求**：JDK 17、Maven 3.8+、MySQL 8、Redis、RabbitMQ、Elasticsearch 8（含 IK）、Nacos 2、Docker（开启 Remote API）。
 
 ```bash
-# 1. 初始化数据库
-mysql -u root -p < deploy/init.sql
+# 1. 初始化数据库（deploy/init.sql 为表结构参考）
+mysql -uroot -p --default-character-set=utf8mb4 < deploy/init.sql
 
-# 2. 依次启动模块（网关优先）
-./mvnw -pl oj-gateway spring-boot:run
-./mvnw -pl oj-modules/oj-system spring-boot:run
-./mvnw -pl oj-modules/oj-judge spring-boot:run
+# 2. 启动中间件：MySQL / Redis / RabbitMQ / Elasticsearch / Nacos
+#    判题服务还需要 Docker Remote API（默认 tcp://localhost:2375）
+
+# 3. 在 Nacos 中创建各服务配置
+#    Data ID 形如 oj-gateway-local.yaml、oj-system-local.yaml、
+#    oj-friend-local.yaml、oj-judge-local.yaml、oj-job-local.yaml
+#    数据源、中间件地址、JWT 密钥、沙箱参数等均在 Nacos 中维护
+
+# 4. 构建
+mvn -DskipTests clean install
+
+# 5. 启动（顺序：判题 → 业务 → 网关；各开一个终端）
+mvn -pl oj-modules/oj-judge  spring-boot:run
+mvn -pl oj-modules/oj-system spring-boot:run
+mvn -pl oj-modules/oj-friend spring-boot:run
+mvn -pl oj-modules/oj-job    spring-boot:run
+mvn -pl oj-gateway           spring-boot:run
 ```
 
-> 开发环境部署细节见 `deploy/` 目录。
+> 仓库内只保留 `bootstrap.yml`（Nacos 地址与命名空间），运行配置全部外置；端口、账号、地址按实际环境填写。管理员账号与题库数据需要自行初始化。
+
+## 设计取舍
+
+| 决策 | 选择 | 放弃的 |
+|---|---|---|
+| 沙箱 | 容器池化，预热后复用 | 提交级隔离；换来更低的判题延迟 |
+| 判题 | 同步 + 异步双路径 | 只保留一种会牺牲调试效率或吞吐 |
+| 会话 | JWT + Redis | 纯 JWT 无法即时撤销 |
+| 检索 | Elasticsearch + IK | MySQL `LIKE` 没有分词与相关性 |
+| 排名 | XXL-JOB 离线结算 | 实时聚合读放大、存在并发竞态 |
+| 配置 | Nacos 集中管理 | 本地 `application.yml` 的“clone 即跑”便利 |
+
+## Roadmap
+
+- 多语言判题：C++ / Go 的编译命令、运行镜像与资源模板
+- 提交历史与重判：保留每次提交，支持时间线回看与批量重判
+- 队列可靠性：死信、重试、消费积压监控
+- 检索一致性：题目写路径发事件，异步重建 ES 索引
+- 沙箱强化：每次提交独立容器，或接入 gVisor / Firecracker
+
+---
+
+<p align="center">
+  <sub>如果这个项目对你有帮助，欢迎点一个 Star。</sub>
+</p>
