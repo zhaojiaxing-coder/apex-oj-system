@@ -22,9 +22,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class DockerSandBoxPool {
+
+    /**
+     * 获取容器的等待上限，避免高并发时请求线程无限挂起。
+     */
+    private static final long ACQUIRE_TIMEOUT_SECONDS = 30L;
 
     private DockerClient dockerClient;
 
@@ -73,14 +79,21 @@ public class DockerSandBoxPool {
 
     public String getContainer() {
         try {
-            return containerQueue.take();
+            String containerId = containerQueue.poll(ACQUIRE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            if (containerId == null) {
+                throw new IllegalStateException("判题沙箱繁忙，请稍后重试");
+            }
+            return containerId;
         } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("获取判题容器被中断", e);
         }
     }
 
     public void returnContainer(String containerId) {
-        containerQueue.add(containerId);
+        if (!containerQueue.offer(containerId)) {
+            log.error("沙箱容器归还失败，队列已满: {}", containerId);
+        }
     }
 
     private void createContainer(String containerName) {

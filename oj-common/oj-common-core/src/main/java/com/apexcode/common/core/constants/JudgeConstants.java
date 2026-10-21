@@ -8,6 +8,8 @@ public class JudgeConstants {
 
     public static final String OUT_OF_TIME = "运行时间超出限制，请优化代码";
 
+    public static final long BYTES_PER_KB = 1024L;
+
     public static final Integer ERROR_SCORE = 0;
     public static final Integer DEFAULT_SCORE = 100;
 

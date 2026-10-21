@@ -13,7 +13,6 @@ import com.apexcode.judge.domain.UserSubmit;
 import com.apexcode.judge.mapper.UserSubmitMapper;
 import com.apexcode.judge.service.IJudgeService;
 import com.apexcode.judge.service.ISandboxPoolService;
-import com.apexcode.judge.service.ISandboxService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +24,6 @@ import java.util.List;
 @Service
 @Slf4j
 public class JudgeServiceImpl implements IJudgeService {
-
-    @Autowired
-    private ISandboxService sandboxService;
 
     @Autowired
     private ISandboxPoolService sandboxPoolService;
@@ -85,7 +81,9 @@ public class JudgeServiceImpl implements IJudgeService {
             userQuestionResultVO.setExeMessage(CodeRunStatus.NOT_ALL_PASSED.getMsg());
             return userQuestionResultVO;
         }
-        if (sandBoxExecuteResult.getUseMemory() > judgeSubmitDTO.getSpaceLimit()) {
+        // spaceLimit 的单位是 KB，Docker stats 返回的是字节，比较前统一换算
+        long spaceLimitBytes = judgeSubmitDTO.getSpaceLimit() * JudgeConstants.BYTES_PER_KB;
+        if (sandBoxExecuteResult.getUseMemory() > spaceLimitBytes) {
             userQuestionResultVO.setPass(Constants.FALSE);
             userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
             userQuestionResultVO.setExeMessage(CodeRunStatus.OUT_OF_MEMORY.getMsg());
@@ -117,7 +115,7 @@ public class JudgeServiceImpl implements IJudgeService {
             userExeResultList.add(userExeResult);
             if (!output.equals(exeOutPut)) {
                 passed = false;
-                log.info("输入：{}， 期望输出：{}， 实际输出：{} ", input, output, exeOutputList);
+                log.info("输入：{}， 期望输出：{}， 实际输出：{} ", input, output, exeOutPut);
             }
         }
         return passed;
