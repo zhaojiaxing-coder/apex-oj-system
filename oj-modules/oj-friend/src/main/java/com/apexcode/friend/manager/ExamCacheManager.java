@@ -81,6 +81,8 @@ public class ExamCacheManager {
             examList = BeanUtil.copyToList(examVOList, Exam.class);
         }
         if (CollectionUtil.isEmpty(examList)) {
+            // 没有数据时也要清掉旧列表，否则已删除/已过期的竞赛会一直留在缓存里
+            redisService.deleteObject(getExamListKey(examListType, userId));
             return;
         }
 
@@ -101,6 +103,8 @@ public class ExamCacheManager {
     }
 
     public void refreshExamQuestionCache(Long examId){
+        String listKey = getExamQuestionListKey(examId);
+        redisService.deleteObject(listKey);
         List<ExamQuestion> examQuestionList = examQuestionMapper.selectList(new LambdaQueryWrapper<ExamQuestion>()
                 .select(ExamQuestion::getQuestionId)
                 .eq(ExamQuestion::getExamId, examId).orderByAsc(ExamQuestion::getQuestionOrder));
@@ -109,7 +113,7 @@ public class ExamCacheManager {
             return;
         }
         List<Long> questionIdList = examQuestionList.stream().map(ExamQuestion::getQuestionId).toList();
-        redisService.rightPushAll(getExamQuestionListKey(examId), questionIdList);
+        redisService.rightPushAll(listKey, questionIdList);
     }
 
 

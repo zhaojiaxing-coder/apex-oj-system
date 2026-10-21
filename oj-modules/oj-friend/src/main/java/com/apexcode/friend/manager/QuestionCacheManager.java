@@ -36,6 +36,8 @@ public class QuestionCacheManager {
     }
 
     public void refreshCache() {
+        // 先清空再写入：数据库为空时也要把旧缓存清掉，避免上下题导航读到已删除数据
+        redisService.deleteObject(CacheConstants.QUESTION_LIST);
         List<Question> questionList = questionMapper.selectList(new LambdaQueryWrapper<Question>()
                 .select(Question::getQuestionId).orderByDesc(Question::getCreateTime));
         if (CollectionUtil.isEmpty(questionList)) {
@@ -72,6 +74,7 @@ public class QuestionCacheManager {
     }
 
     public void refreshHotQuestionList(List<Long> hotQuestionIdList) {
+        redisService.deleteObject(CacheConstants.QUESTION_HOST_LIST);
         if (CollectionUtil.isEmpty(hotQuestionIdList)) {
             return;
         }

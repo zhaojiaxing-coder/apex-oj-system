@@ -48,13 +48,13 @@ public class QuestionServiceImpl implements IQuestionService {
         if (count <= 0) {
             refreshQuestion();
         }
-        Sort createTime = Sort.by(Sort.Direction.DESC, "create_time");
+        Sort createTime = Sort.by(Sort.Direction.DESC, "createTime");
         Pageable pageable = PageRequest.of(questionQueryDTO.getPageNum() - 1, questionQueryDTO.getPageSize(), createTime);
         Integer difficulty = questionQueryDTO.getDifficulty();
         String keyword = questionQueryDTO.getKeyword();
-        Page<QuestionES> questionESPage = null;
+        Page<QuestionES> questionESPage;
         if (difficulty == null && StrUtil.isEmpty(keyword)){
-            questionESRepository.findAll(pageable);
+            questionESPage = questionESRepository.findAll(pageable);
         } else if (StrUtil.isEmpty(keyword)){
             questionESPage = questionESRepository.findQuestionByDifficulty(difficulty, pageable);
         } else if (difficulty == null){
@@ -99,7 +99,11 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public String nextQuestion(Long questionId) {
-        return "";
+        Long listSize = questionCacheManager.getListSize();
+        if (listSize == null || listSize <= 0) {
+            questionCacheManager.refreshCache();
+        }
+        return questionCacheManager.nextQuestion(questionId).toString();
     }
 
     private void refreshQuestion() {

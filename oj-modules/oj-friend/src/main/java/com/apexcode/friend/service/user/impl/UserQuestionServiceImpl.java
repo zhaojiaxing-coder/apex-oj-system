@@ -83,9 +83,10 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
         Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
         UserSubmit userSubmit = userSubmitMapper.selectCurrentUserSubmit(userId, examId, questionId, currentTime);
         UserQuestionResultVO resultVO = new UserQuestionResultVO();
-        if (userSubmit != null) {
+        if (userSubmit == null) {
+            // 还没有落库结果：告诉前端判题中，而不是解引用 null
             resultVO.setPass(QuestionResType.IN_JUDGE.getValue());
-        }else {
+        } else {
             resultVO.setPass(userSubmit.getPass());
             resultVO.setExeMessage(userSubmit.getExeMessage());
             if (StrUtil.isNotEmpty(userSubmit.getCaseJudgeRes())) {
