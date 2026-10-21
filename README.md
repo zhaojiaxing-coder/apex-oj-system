@@ -140,6 +140,8 @@ sequenceDiagram
 
 **为什么池化，而不是一次提交一个容器？** 容器创建与镜像拉取是判题链路里最贵的一步。池化把这段成本挪到服务启动时，单次判题只剩编译与执行。代价是隔离粒度从“提交级”降到“容器级”——同一个容器会先后服务多个提交。如果判题对象来自完全不可信的多租户，应该换成一次提交一个容器，或使用 gVisor / Firecracker 这类更强隔离的运行时。
 
+**并发下的两个细节**：容器 ID 与代码文件路径只保存在请求的局部变量里，不放在单例 Service 的成员变量上；池化队列取容器有 30 秒上限，编译另有 30 秒兜底。代码文件先删除、再归还容器，避免下一个请求读到上一份代码。
+
 > 另外，Docker 守护进程本身是特权面，Remote API 只应开在本机或受控内网。
 
 ### 时间边界：同步与异步并行
@@ -157,6 +159,8 @@ Token 中只放用户 ID 与一个随机 `userKey`，真正的会话信息放在
 ### 检索与结算：读模型与离线聚合
 
 题库检索走 Elasticsearch：`title` / `content` 使用 IK 分词，`difficulty` 做精确过滤，支持“关键词 / 难度 / 关键词 + 难度”等组合。MySQL 仍是真相源，ES 为空时从 MySQL 回填；上一题 / 下一题则用 Redis 列表保存题目顺序，避免频繁查库。
+
+缓存刷新采用“先清空、再重建”：数据库为空时也会清掉旧列表，避免已删除的题目 / 竞赛继续留在缓存里。分页参数统一经 `PageQueryDTO` 收口（页码至少为 1，每页最多 100），避免 `pageSize=0` 或负数导致 `PageRequest` 抛异常。
 
 排名不放在读请求里。`oj-job` 通过 XXL-JOB 在赛后扫描竞赛提交，聚合分数、排序、回填 `tb_user_exam`，并批量生成站内消息。一次排名要扫竞赛内全部提交，放在请求里既慢又有并发竞态；离线批处理给的是一个稳定快照，代价是排名有结算延迟。
 
@@ -207,7 +211,8 @@ apex-oj-system/
 **环境要求**：JDK 17、Maven 3.8+、MySQL 8、Redis、RabbitMQ、Elasticsearch 8（含 IK）、Nacos 2、Docker（开启 Remote API）。
 
 ```bash
-# 1. 初始化数据库（deploy/init.sql 为表结构参考）
+# 1. 初始化数据库（脚本会创建 apex_oj 库并建表）
+#    如 Nacos 数据源使用其他库名，请同步修改 deploy/init.sql 中的库名
 mysql -uroot -p --default-character-set=utf8mb4 < deploy/init.sql
 
 # 2. 启动中间件：MySQL / Redis / RabbitMQ / Elasticsearch / Nacos
@@ -236,11 +241,21 @@ mvn -pl oj-gateway           spring-boot:run
 | 决策 | 选择 | 放弃的 |
 |---|---|---|
 | 沙箱 | 容器池化，预热后复用 | 提交级隔离；换来更低的判题延迟 |
+| 沙箱并发 | 容器 ID / 代码路径按请求局部持有 + 30 秒获取超时 | 多一层状态管理，换来并发提交不串容器 |
 | 判题 | 同步 + 异步双路径 | 只保留一种会牺牲调试效率或吞吐 |
 | 会话 | JWT + Redis | 纯 JWT 无法即时撤销 |
 | 检索 | Elasticsearch + IK | MySQL `LIKE` 没有分词与相关性 |
+| 分页 | `PageQueryDTO` 统一收口 | 失去“任意页大小”，换来不会因 0 / 负数崩溃 |
 | 排名 | XXL-JOB 离线结算 | 实时聚合读放大、存在并发竞态 |
 | 配置 | Nacos 集中管理 | 本地 `application.yml` 的“clone 即跑”便利 |
+
+**当前边界**：
+
+- 判题只实现 Java；`ProgramType` 里的 C++ / Go 仍是预留值。
+- 题库写侧只落 MySQL，ES 是读侧索引；管理端编辑后不会实时更新 ES。
+- 沙箱容器池是单机方案；Docker Remote API 只应开在本机或受控内网。
+- 运行配置全部在 Nacos，仓库里只有 `bootstrap.yml`；没有本地 `application.yml`。
+- 管理员账号与题库数据需要自行初始化，仓库不附带种子数据。
 
 ## Roadmap
 
