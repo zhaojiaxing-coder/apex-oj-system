@@ -5,6 +5,7 @@ import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -13,9 +14,15 @@ import java.util.List;
 public class IgnoreWhiteProperties {
 
     /**
-     * 放行白名单配置，网关不校验此处的白名单
+     * 放行白名单配置，网关不校验此处的白名单。
+     * 默认值保证登录链路可用，Nacos 中 security.ignore.whites 可覆盖。
      */
-    private List<String> whites = new ArrayList<>();
+    private List<String> whites = new ArrayList<>(Arrays.asList(
+            "/system/sysUser/login",
+            "/friend/user/sendCode",
+            "/friend/user/code/login",
+            "/friend/exam/semiLogin/**"
+    ));
 
     /**
      * 获取白名单列表

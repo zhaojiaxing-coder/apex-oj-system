@@ -101,15 +101,25 @@ public class AuthFilter implements GlobalFilter, Ordered {
         //判断redis存储  关于用户身份认证的信息是否是对的
         //判断当前请求 请求的是C端功能（只有C端用户可以请求）  还是B端功能  （只有管理员可以请求）
         LoginUser user = redisService.getCacheObject(getTokenKey(userKey), LoginUser.class);
-        if (url.contains(HttpConstants.SYSTEM_URL_PREFIX) && !UserIdentity.ADMIN.getValue().equals(user.getIdentity())) {
+        if (underPrefix(url, HttpConstants.SYSTEM_URL_PREFIX)
+                && !UserIdentity.ADMIN.getValue().equals(user.getIdentity())) {
             return unauthorizedResponse(exchange, "令牌验证失败");
         }
-        if (url.contains(HttpConstants.FRIEND_URL_PREFIX) && !UserIdentity.ORDINARY.getValue().equals(user.getIdentity())) {
+        if (underPrefix(url, HttpConstants.FRIEND_URL_PREFIX)
+                && !UserIdentity.ORDINARY.getValue().equals(user.getIdentity())) {
             return unauthorizedResponse(exchange, "令牌验证失败");
         }
 
 
         return chain.filter(exchange);
+    }
+
+    /**
+     * 判断 URL 是否位于指定网关前缀下，避免 /foo/system/bar 被误判为管理员接口
+     */
+    private boolean underPrefix(String url, String prefix) {
+        String path = prefix.startsWith("/") ? prefix : "/" + prefix;
+        return url.equals(path) || url.startsWith(path + "/");
     }
 
     /**

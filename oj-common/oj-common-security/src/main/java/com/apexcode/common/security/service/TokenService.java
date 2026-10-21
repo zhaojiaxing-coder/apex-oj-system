@@ -92,7 +92,6 @@ public class TokenService {
         }
         String userKey = JwtUtils.getUserKey(claims); // 获取jwt中的key
         String tokenkey = getTokenKey(userKey);
-        System.out.println("延长的key是:"+tokenkey);
 
 //        延长过期时间
         Long expire = redisService.getExpire(tokenkey, TimeUnit.MINUTES);
