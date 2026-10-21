@@ -13,6 +13,7 @@ import com.apexcode.job.domain.user.UserScore;
 import com.apexcode.job.mapper.exam.ExamMapper;
 import com.apexcode.job.mapper.user.UserExamMapper;
 import com.apexcode.job.mapper.user.UserSubmitMapper;
+import com.apexcode.job.service.IMessageService;
 import com.apexcode.job.service.IMessageTextService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -50,7 +51,7 @@ public class ExamXxlJob {
     private IMessageTextService messageTextService;
 
     @Autowired
-    private IMessageTextService messageService;
+    private IMessageService messageService;
 
     @Autowired
     private RedisService redisService;
@@ -100,6 +101,10 @@ public class ExamXxlJob {
         for (Exam exam : examList) {
             Long examId = exam.getExamId();
             List<UserScore> userScoreList = userScoreMap.get(examId);
+            if (CollectionUtil.isEmpty(userScoreList)) {
+                log.warn("竞赛 {} 没有可结算的提交记录，跳过", examId);
+                continue;
+            }
             int totalUser = userScoreList.size();
             int examRank = 1;
             for (UserScore userScore : userScoreList) {
