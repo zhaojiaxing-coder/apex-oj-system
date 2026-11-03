@@ -34,20 +34,31 @@ public class JudgeServiceImpl implements IJudgeService {
     @Override
     public UserQuestionResultVO doJudgeJavaCode(JudgeSubmitDTO judgeSubmitDTO) {
         log.info("---- 判题逻辑开始 -------");
-        SandBoxExecuteResult sandBoxExecuteResult =
-                sandboxPoolService.exeJavaCode(judgeSubmitDTO.getUserId(), judgeSubmitDTO.getUserCode(), judgeSubmitDTO.getInputList());
         UserQuestionResultVO userQuestionResultVO = new UserQuestionResultVO();
-        if (sandBoxExecuteResult != null && CodeRunStatus.SUCCEED.equals(sandBoxExecuteResult.getRunStatus())) {
-            //比对直接结果  时间限制  空间限制的比对
-            userQuestionResultVO = doJudge(judgeSubmitDTO, sandBoxExecuteResult, userQuestionResultVO);
-        } else {
-            userQuestionResultVO.setPass(Constants.FALSE);
-            if (sandBoxExecuteResult != null) {
-                userQuestionResultVO.setExeMessage(sandBoxExecuteResult.getExeMessage());
+        try {
+            SandBoxExecuteResult sandBoxExecuteResult =
+                    sandboxPoolService.exeJavaCode(judgeSubmitDTO.getUserId(), judgeSubmitDTO.getUserCode(), judgeSubmitDTO.getInputList());
+            if (sandBoxExecuteResult != null && CodeRunStatus.SUCCEED.equals(sandBoxExecuteResult.getRunStatus())) {
+                //比对直接结果  时间限制  空间限制的比对
+                userQuestionResultVO = doJudge(judgeSubmitDTO, sandBoxExecuteResult, userQuestionResultVO);
             } else {
-                userQuestionResultVO.setExeMessage(CodeRunStatus.UNKNOWN_FAILED.getMsg());
+                userQuestionResultVO.setPass(Constants.FALSE);
+                if (sandBoxExecuteResult != null) {
+                    userQuestionResultVO.setExeMessage(sandBoxExecuteResult.getExeMessage());
+                } else {
+                    userQuestionResultVO.setExeMessage(CodeRunStatus.UNKNOWN_FAILED.getMsg());
+                }
+                userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
             }
+        } catch (Exception e) {
+            // 沙箱不可用、取容器超时等异常必须兜底落一条失败记录：
+            // 否则用户提交永远停在「判题中」，MQ 消费端还会因为抛异常无限重投同一条消息
+            log.error("判题执行异常, userId: {}, questionId: {}",
+                    judgeSubmitDTO.getUserId(), judgeSubmitDTO.getQuestionId(), e);
+            userQuestionResultVO.setPass(Constants.FALSE);
             userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
+            userQuestionResultVO.setExeMessage(CodeRunStatus.UNKNOWN_FAILED.getMsg());
+            userQuestionResultVO.setUserExeResultList(new ArrayList<>());
         }
         saveUserSubmit(judgeSubmitDTO, userQuestionResultVO);
         log.info("判题逻辑结束，判题结果为： {} ", userQuestionResultVO);

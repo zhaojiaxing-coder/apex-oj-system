@@ -34,8 +34,14 @@ public class DockerStartResultCallback extends ExecStartResultCallback {
             codeRunStatus = CodeRunStatus.FAILED;
         } else {
             String msgTmp = new String(frame.getPayload());
+            // stdout 会按缓冲区切成多个 Frame，必须累加；直接赋值只保留最后一帧，
+            // 多行输出的正确程序会被判成 NOT_ALL_PASSED（与 STDERR 分支保持同一写法）
             if (StrUtil.isNotEmpty(msgTmp)) {
-                message = new String(frame.getPayload());
+                if (StrUtil.isEmpty(message)) {
+                    message = msgTmp;
+                } else {
+                    message = message + msgTmp;
+                }
             }
             codeRunStatus = CodeRunStatus.SUCCEED;
         }

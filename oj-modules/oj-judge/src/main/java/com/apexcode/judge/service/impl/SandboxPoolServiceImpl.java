@@ -134,7 +134,9 @@ public class SandboxPoolServiceImpl implements ISandboxPoolService {
             if (memory != null) {
                 maxMemory = Math.max(memory, maxMemory);
             }
-            outList.add(resultCallback.getMessage().trim());
+            // 用户程序正常退出但没有任何 stdout 时 message 为 null，直接 trim 会 NPE
+            String out = resultCallback.getMessage();
+            outList.add(out == null ? "" : out.trim());
         }
 
         return getSanBoxResult(inputList, outList, maxMemory, maxUseTime);
