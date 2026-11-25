@@ -1,27 +1,55 @@
 # Apex OJ
 
 <p align="center">
-  <b>把一段不可信代码安全地跑完，再把可信的结果还给你。</b><br/>
-  <sub>微服务在线判题平台 · 题库 / 竞赛 / 提交 / 隔离评测 / 赛后排名</sub>
+  <b>隔离执行不可信代码并回传可信判题结果</b><br/>
+  <sub>微服务在线判题 · 提交 → 网关鉴权 → RabbitMQ 异步 → Docker 沙箱判题 → 结果回查 → 赛后排名</sub>
 </p>
 
 <p align="center">
   <a href="https://gitee.com/have-a-cup-of-java11/apex-oj-system"><img src="https://gitee.com/have-a-cup-of-java11/apex-oj-system/badge/star.svg?theme=dark" alt="Gitee Star"></a>
   <a href="https://gitee.com/have-a-cup-of-java11/apex-oj-system"><img src="https://gitee.com/have-a-cup-of-java11/apex-oj-system/badge/fork.svg?theme=dark" alt="Gitee Fork"></a>
   <br/>
-  <img src="https://img.shields.io/badge/Java-17-orange?style=flat-square&logo=openjdk&logoColor=white" alt="Java 17">
-  <img src="https://img.shields.io/badge/Spring%20Boot-3.0.1-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.0.1">
-  <img src="https://img.shields.io/badge/Spring%20Cloud-2022.0-6DB33F?style=flat-square" alt="Spring Cloud 2022">
-  <img src="https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 8">
+  <img src="https://img.shields.io/badge/Java-17-FF9900?style=flat-square&logo=openjdk&logoColor=white" alt="Java">
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.0.1-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring%20Boot">
+  <img src="https://img.shields.io/badge/Spring%20Cloud-2022.0-6DB33F?style=flat-square" alt="Spring%20Cloud">
+  <img src="https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL">
   <img src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis">
   <img src="https://img.shields.io/badge/RabbitMQ-3.x-FF6600?style=flat-square&logo=rabbitmq&logoColor=white" alt="RabbitMQ">
-  <img src="https://img.shields.io/badge/Elasticsearch-8.x-005571?style=flat-square&logo=elasticsearch&logoColor=white" alt="Elasticsearch">
-  <img src="https://img.shields.io/badge/Docker-Sandbox-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Sandbox">
+  <img src="https://img.shields.io/badge/Elasticsearch-8.x-005571?style=flat-square" alt="Elasticsearch">
+  <img src="https://img.shields.io/badge/Docker-Sandbox-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Nacos-2-1E90FF?style=flat-square" alt="Nacos">
+  <img src="https://img.shields.io/badge/XXL-JOB-2.4-000000?style=flat-square" alt="XXL-JOB">
 </p>
 
 <p align="center">
-  <sub><code>1</code> 个网关 · <code>4</code> 个业务服务 · <code>9</code> 个公共组件 · <code>187</code> 个 Java 源文件 · <code>9</code> 张表</sub>
+  <sub><code>1 个网关</code> · <code>4 个业务服务</code> · <code>9 个公共组件</code> · <code>187 个 Java 源文件</code> · <code>9 张表</code></sub>
 </p>
+
+---
+
+## 流程
+
+```mermaid
+flowchart LR
+  C["客户端"] --> G["oj-gateway<br/>JWT + Redis 会话 + 角色隔离"]
+  G -->|"/system/**"| SY["oj-system<br/>管理员端"]
+  G -->|"/friend/**"| F["oj-friend<br/>用户端"]
+  F -->|"OpenFeign 同步判题"| J["oj-judge<br/>判题服务"]
+  F -->|"RabbitMQ 异步判题"| MQ[("oj-work-queue")]
+  MQ --> J
+  J --> P["Docker 沙箱池<br/>openjdk:8-jdk-alpine"]
+  SY --> DB[("MySQL 8")]
+  F --> DB
+  J --> DB
+  JOB["oj-job<br/>XXL-JOB"] --> DB
+  F --> ES[("Elasticsearch + IK")]
+  G --> R[("Redis")]
+  N["Nacos<br/>注册 / 配置中心"] -.-> G
+  N -.-> SY
+  N -.-> F
+  N -.-> J
+  N -.-> JOB
+```
 
 ---
 
