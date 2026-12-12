@@ -133,6 +133,24 @@ public class CacheConstants {
      */
     public static final String USER_UPLOAD_TIMES_KEY = "u:u:t";
 
+    //-------------------------------------------------------------------------
+    // 提交防刷缓存 (前缀: s:)
+    //-------------------------------------------------------------------------
+    /**
+     * 提交冷却键，格式如 "s:c:user_id:exam_scope:question_id"。
+     */
+    public static final String SUBMIT_COOLDOWN = "s:c:";
+
+    /**
+     * 每日提交计数键，格式如 "s:d:user_id:yyyy-MM-dd"。
+     */
+    public static final String SUBMIT_DAILY_COUNT = "s:d:";
+
+    /**
+     * 重复代码标记键，格式如 "s:h:user_id:exam_scope:question_id:code_hash"。
+     */
+    public static final String SUBMIT_CODE_HASH = "s:h:";
+
     /**
      * 用户消息读取状态的缓存键，存储用户消息的已读/未读状态，格式如 "u:m:r:t:user_id"。
      */

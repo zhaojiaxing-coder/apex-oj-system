@@ -51,6 +51,9 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
     @Autowired
     private UserSubmitMapper userSubmitMapper;
 
+    @Autowired
+    private SubmitGuard submitGuard;
+
     @Override
     public R<UserQuestionResultVO> submit(UserSubmitDTO submitDTO) {
 //        根据语言类型 执行对应方法
@@ -58,6 +61,7 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
         if (ProgramType.JAVA.getValue().equals(programType)){
             // 按照java逻辑处理
             JudgeSubmitDTO judgeSubmitDTO = buildJudgeSubmitDTO(submitDTO);
+            submitGuard.check(judgeSubmitDTO);
             return remoteJudgeService.doJudgeJavaCode(judgeSubmitDTO);
         }
         throw new ServiceException(ResultCode.FAILED_NOT_SUPPORT_PROGRAM);
@@ -69,6 +73,7 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
         if (ProgramType.JAVA.getValue().equals(programType)) {
             //按照java逻辑处理
             JudgeSubmitDTO judgeSubmitDTO = buildJudgeSubmitDTO(submitDTO);
+            submitGuard.check(judgeSubmitDTO);
             judgeProducer.produceMsg(judgeSubmitDTO);
             return true;
         }

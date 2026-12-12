@@ -140,6 +140,23 @@ public class RedisService {
         return redisTemplate.opsForValue().increment(key);
     }
 
+    /**
+     * 仅当 key 不存在时写入，并设置过期时间。
+     */
+    public <T> Boolean setIfAbsent(final String key, final T value, final long timeout,
+                                   final TimeUnit timeUnit) {
+        return redisTemplate.opsForValue().setIfAbsent(key, value, timeout, timeUnit);
+    }
+
+    /**
+     * 计数加一，并刷新过期时间，用于按自然日失效的计数器。
+     */
+    public Long incrementWithExpire(final String key, final long timeout, final TimeUnit timeUnit) {
+        Long value = redisTemplate.opsForValue().increment(key);
+        redisTemplate.expire(key, timeout, timeUnit);
+        return value;
+    }
+
     //*************** 操作list结构 ****************
 
     /**
