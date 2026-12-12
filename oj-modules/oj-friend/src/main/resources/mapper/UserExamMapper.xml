@@ -24,15 +24,12 @@
 
 
     <select id="selectExamRankList" resultType="com.apexcode.friend.domain.exam.vo.ExamRankVO">
-        SELECT
-            user_id,
-            score,
-            exam_rank
-        FROM
-            tb_user_exam
-        WHERE
-            exam_id = #{examId}
-        ORDER BY
-            exam_rank
+        SELECT ue.user_id, u.nick_name, ue.score, ue.exam_rank
+        FROM tb_user_exam ue
+        JOIN tb_exam e ON e.exam_id = ue.exam_id
+        LEFT JOIN tb_user u ON u.user_id = ue.user_id
+        WHERE ue.exam_id = #{examId} AND ue.exam_rank IS NOT NULL
+          AND e.status = 1 AND e.end_time &lt;= NOW()
+        ORDER BY ue.exam_rank, ue.user_id
     </select>
 </mapper>

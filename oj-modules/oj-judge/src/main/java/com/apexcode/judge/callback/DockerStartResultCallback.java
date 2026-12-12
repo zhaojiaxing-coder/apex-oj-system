@@ -1,66 +1,51 @@
 package com.apexcode.judge.callback;
 
-
-import cn.hutool.core.util.StrUtil;
-
 import com.apexcode.common.core.enums.CodeRunStatus;
 import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.StreamType;
 import com.github.dockerjava.core.command.ExecStartResultCallback;
-import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 
-@Getter
-@Setter
-@Slf4j
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+
+/** Docker 帧可能切断一个 UTF-8 字符，收齐字节后再解码。 */
 public class DockerStartResultCallback extends ExecStartResultCallback {
-
-    public static final int DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024;
-
-    private CodeRunStatus codeRunStatus;  //记录执行成功还是失败
-
-    private String errorMessage;
-
-    private String message;
-
-    private int maxOutputBytes = DEFAULT_MAX_OUTPUT_BYTES;
-
-    private int outputBytes;
-
-    private boolean outputLimitExceeded;
+    private final ByteArrayOutputStream stdout = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+    @Setter
+    private int maxOutputBytes = 64 * 1024;
+    private volatile boolean outputLimitExceeded;
 
     @Override
     public void onNext(Frame frame) {
-        StreamType streamType = frame.getStreamType();
         byte[] payload = frame.getPayload();
-        if (payload == null) {
+        if (outputLimitExceeded || payload == null) {
             return;
         }
-        if (outputBytes + payload.length > maxOutputBytes) {
+        if (payload.length > maxOutputBytes - stdout.size() - stderr.size()) {
             outputLimitExceeded = true;
-            codeRunStatus = CodeRunStatus.OUTPUT_LIMIT;
+            onComplete();
             return;
         }
-        outputBytes += payload.length;
-        if (StreamType.STDERR.equals(streamType)) {
-            if (StrUtil.isEmpty(errorMessage)) {
-                errorMessage = new String(frame.getPayload());
-            } else {
-                errorMessage = errorMessage + new String(frame.getPayload());
-            }
-        } else {
-            String msgTmp = new String(frame.getPayload());
-            // stdout 会按缓冲区切成多个 Frame，必须累加；直接赋值只保留最后一帧，
-            // 多行输出的正确程序会被判成 NOT_ALL_PASSED（与 STDERR 分支保持同一写法）
-            if (StrUtil.isNotEmpty(msgTmp)) {
-                if (StrUtil.isEmpty(message)) {
-                    message = msgTmp;
-                } else {
-                    message = message + msgTmp;
-                }
-            }
-        }
-        super.onNext(frame);
+        // 父类 onNext 会在 DEBUG 级别打印原始输出。
+        var stream = frame.getStreamType() == StreamType.STDERR ? stderr : stdout;
+        stream.writeBytes(payload);
+    }
+
+    public boolean isOutputLimitExceeded() {
+        return outputLimitExceeded;
+    }
+
+    public CodeRunStatus getCodeRunStatus() {
+        return outputLimitExceeded ? CodeRunStatus.OUTPUT_LIMIT : null;
+    }
+
+    public String getMessage() {
+        return stdout.toString(StandardCharsets.UTF_8);
+    }
+
+    public String getErrorMessage() {
+        return stderr.toString(StandardCharsets.UTF_8);
     }
 }

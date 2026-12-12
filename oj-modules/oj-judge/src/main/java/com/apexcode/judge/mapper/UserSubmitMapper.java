@@ -5,5 +5,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 
 public interface UserSubmitMapper extends BaseMapper<UserSubmit> {
+    void saveLatest(UserSubmit submit);
 
 }

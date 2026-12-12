@@ -9,12 +9,11 @@ import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.CodeRunStatus;
 import com.apexcode.common.core.constants.JudgeConstants;
 import com.apexcode.judge.domain.SandBoxExecuteResult;
-import com.apexcode.judge.domain.JudgeSubmissionPolicy;
 import com.apexcode.judge.domain.UserSubmit;
 import com.apexcode.judge.mapper.UserSubmitMapper;
 import com.apexcode.judge.service.IJudgeService;
 import com.apexcode.judge.service.ISandboxPoolService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,12 +33,20 @@ public class JudgeServiceImpl implements IJudgeService {
 
     @Override
     public UserQuestionResultVO doJudgeJavaCode(JudgeSubmitDTO judgeSubmitDTO) {
-        log.info("判题开始 userId={}, questionId={}, examId={}", judgeSubmitDTO.getUserId(),
-                judgeSubmitDTO.getQuestionId(), judgeSubmitDTO.getExamId());
         UserQuestionResultVO userQuestionResultVO = new UserQuestionResultVO();
         try {
-            JudgeSubmissionPolicy.validate(judgeSubmitDTO.getUserCode(), judgeSubmitDTO.getInputList(),
-                    judgeSubmitDTO.getOutputList(), judgeSubmitDTO.getTimeLimit(), judgeSubmitDTO.getSpaceLimit());
+            judgeSubmitDTO.validate();
+        } catch (IllegalArgumentException e) {
+            userQuestionResultVO.setPass(Constants.FALSE);
+            userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
+            userQuestionResultVO.setExeMessage(e.getMessage());
+            return userQuestionResultVO;
+        }
+        // 兼容升级前队列中的消息。新请求在入口已分配 ID。
+        if (judgeSubmitDTO.getSubmitId() == null) {
+            judgeSubmitDTO.setSubmitId(IdWorker.getId());
+        }
+        try {
             SandBoxExecuteResult sandBoxExecuteResult =
                     sandboxPoolService.exeJavaCode(judgeSubmitDTO.getUserId(), judgeSubmitDTO.getUserCode(), judgeSubmitDTO.getInputList());
             if (sandBoxExecuteResult != null && CodeRunStatus.SUCCEED.equals(sandBoxExecuteResult.getRunStatus())) {
@@ -47,7 +54,7 @@ public class JudgeServiceImpl implements IJudgeService {
                 userQuestionResultVO = doJudge(judgeSubmitDTO, sandBoxExecuteResult, userQuestionResultVO);
             } else {
                 userQuestionResultVO.setPass(Constants.FALSE);
-                if (sandBoxExecuteResult != null) {
+                if (sandBoxExecuteResult != null && sandBoxExecuteResult.getExeMessage() != null) {
                     userQuestionResultVO.setExeMessage(sandBoxExecuteResult.getExeMessage());
                 } else {
                     userQuestionResultVO.setExeMessage(CodeRunStatus.UNKNOWN_FAILED.getMsg());
@@ -64,8 +71,12 @@ public class JudgeServiceImpl implements IJudgeService {
             userQuestionResultVO.setExeMessage(CodeRunStatus.UNKNOWN_FAILED.getMsg());
             userQuestionResultVO.setUserExeResultList(new ArrayList<>());
         }
+        String message = userQuestionResultVO.getExeMessage();
+        if (message.codePointCount(0, message.length()) > 500) {
+            userQuestionResultVO.setExeMessage(message.substring(0, message.offsetByCodePoints(0, 500)));
+        }
         saveUserSubmit(judgeSubmitDTO, userQuestionResultVO);
-        log.info("判题逻辑结束，判题结果为： {} ", userQuestionResultVO);
+        log.info("判题完成 submitId={}, pass={}", judgeSubmitDTO.getSubmitId(), userQuestionResultVO.getPass());
         return userQuestionResultVO;
     }
 
@@ -111,6 +122,7 @@ public class JudgeServiceImpl implements IJudgeService {
             return userQuestionResultVO;
         }
         userQuestionResultVO.setPass(Constants.TRUE);
+        userQuestionResultVO.setExeMessage(CodeRunStatus.SUCCEED.getMsg());
         int score = judgeSubmitDTO.getDifficulty() * JudgeConstants.DEFAULT_SCORE;
         userQuestionResultVO.setScore(score);
         return userQuestionResultVO;
@@ -130,10 +142,7 @@ public class JudgeServiceImpl implements IJudgeService {
             userExeResultList.add(userExeResult);
             if (!output.equals(exeOutPut)) {
                 passed = false;
-                log.info("判题用例不匹配 userId={}, questionId={}, caseIndex={}, inputHash={}, expectedHash={}, actualHash={}",
-                        judgeSubmitDTO.getUserId(), judgeSubmitDTO.getQuestionId(), index,
-                        JudgeSubmissionPolicy.fingerprint(input), JudgeSubmissionPolicy.fingerprint(output),
-                        JudgeSubmissionPolicy.fingerprint(exeOutPut));
+                log.debug("判题用例不匹配 submitId={}, caseIndex={}", judgeSubmitDTO.getSubmitId(), index);
             }
         }
         return passed;
@@ -149,11 +158,7 @@ public class JudgeServiceImpl implements IJudgeService {
         userSubmit.setUserCode(judgeSubmitDTO.getUserCode());
         userSubmit.setCaseJudgeRes(JSON.toJSONString(userQuestionResultVO.getUserExeResultList()));
         userSubmit.setCreateBy(judgeSubmitDTO.getUserId());
-        userSubmitMapper.delete(new LambdaQueryWrapper<UserSubmit>()
-                .eq(UserSubmit::getUserId, judgeSubmitDTO.getUserId())
-                .eq(UserSubmit::getQuestionId, judgeSubmitDTO.getQuestionId())
-                .isNull(judgeSubmitDTO.getExamId() == null, UserSubmit::getExamId)
-                .eq(judgeSubmitDTO.getExamId() != null, UserSubmit::getExamId, judgeSubmitDTO.getExamId()));
-        userSubmitMapper.insert(userSubmit);
+        userSubmit.setSubmitId(judgeSubmitDTO.getSubmitId());
+        userSubmitMapper.saveLatest(userSubmit);
     }
 }

@@ -5,13 +5,8 @@
 <mapper namespace="com.apexcode.job.mapper.user.UserExamMapper">
 
     <update id="updateUserScoreAndRank">
-        <foreach collection="userScoreList" item="item" separator=";">
-            UPDATE
-            tb_user_exam
-            SET
-            score = #{item.score}, exam_rank = #{item.examRank}
-            WHERE
-            exam_id = #{item.examId} AND user_id = #{item.userId}
-        </foreach>
+        UPDATE tb_user_exam
+        SET score = #{score}, exam_rank = #{examRank}
+        WHERE exam_id = #{examId} AND user_id = #{userId}
     </update>
 </mapper>

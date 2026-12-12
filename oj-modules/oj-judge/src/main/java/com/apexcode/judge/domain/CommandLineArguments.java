@@ -17,22 +17,27 @@ public final class CommandLineArguments {
         StringBuilder current = new StringBuilder();
         char quote = 0;
         boolean escaped = false;
+        boolean started = false;
         for (char character : input.toCharArray()) {
             if (escaped) {
                 current.append(character);
                 escaped = false;
             } else if (character == '\\') {
+                started = true;
                 escaped = true;
             } else if (quote != 0 && character == quote) {
                 quote = 0;
             } else if (quote == 0 && (character == '\'' || character == '"')) {
+                started = true;
                 quote = character;
             } else if (quote == 0 && Character.isWhitespace(character)) {
-                if (current.length() > 0) {
+                if (started) {
                     arguments.add(current.toString());
                     current.setLength(0);
+                    started = false;
                 }
             } else {
+                started = true;
                 current.append(character);
             }
         }
@@ -42,7 +47,7 @@ public final class CommandLineArguments {
         if (quote != 0) {
             throw new IllegalArgumentException("判题参数包含未闭合引号");
         }
-        if (current.length() > 0) {
+        if (started) {
             arguments.add(current.toString());
         }
         return arguments.toArray(String[]::new);

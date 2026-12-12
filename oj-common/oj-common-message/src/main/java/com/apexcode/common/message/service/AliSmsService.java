@@ -58,12 +58,12 @@ public class AliSmsService {
             SendSmsResponse sendSmsResponse = aliClient.sendSms(sendSmsRequest);
             SendSmsResponseBody responseBody = sendSmsResponse.getBody();
             if (!"OK".equalsIgnoreCase(responseBody.getCode())) {
-                log.error("短信{} 发送失败，失败原因:{}.... ", JSON.toJSONString(sendSmsRequest), responseBody.getMessage());
+                log.error("短信发送失败，服务返回码 {}", responseBody.getCode());
                 return false;
             }
             return true;
         }  catch (Exception e) {
-            log.error("短信{} 发送失败，失败原因:{}.... ",  JSON.toJSONString(sendSmsRequest), e.getMessage());
+            log.error("短信发送失败，异常类型 {}", e.getClass().getSimpleName());
             return false;
         }
     }

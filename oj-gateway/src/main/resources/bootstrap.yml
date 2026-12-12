@@ -6,9 +6,9 @@ spring:
   cloud:
     nacos:
       discovery:
-        namespace: da8d4d81-7ddb-4bbe-b333-6566b0cc1305
-        server-addr: http://localhost:8848
+        namespace: ${NACOS_NAMESPACE:}
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
       config:
-        namespace: da8d4d81-7ddb-4bbe-b333-6566b0cc1305
-        server-addr: http://localhost:8848
+        namespace: ${NACOS_NAMESPACE:}
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         file-extension: yaml

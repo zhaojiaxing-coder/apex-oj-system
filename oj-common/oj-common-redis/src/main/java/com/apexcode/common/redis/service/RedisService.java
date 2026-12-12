@@ -261,4 +261,19 @@ public class RedisService {
     public Long incrementHashValue(final String key, final String hKey, long delta) {
         return redisTemplate.opsForHash().increment(key, hKey, delta);
     }
+
+    /** 先完整写入临时列表，再替换旧榜单，避免两个任务交错追加。 */
+    public <T> void replaceList(String key, Collection<T> values) {
+        if (values.isEmpty()) {
+            deleteObject(key);
+            return;
+        }
+        String staging = key + ":pending:" + java.util.UUID.randomUUID();
+        try {
+            rightPushAll(staging, values);
+            redisTemplate.rename(staging, key);
+        } finally {
+            deleteObject(staging);
+        }
+    }
 }

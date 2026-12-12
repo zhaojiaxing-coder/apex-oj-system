@@ -2,6 +2,7 @@ package com.apexcode.friend.service.user.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONException;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson2.JSON;
 import com.apexcode.api.RemoteJudgeService;
@@ -17,10 +18,9 @@ import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.friend.domain.question.Question;
 import com.apexcode.friend.domain.question.QuestionCase;
-import com.apexcode.friend.domain.question.es.QuestionES;
 import com.apexcode.friend.domain.user.UserSubmit;
 import com.apexcode.friend.domain.user.dto.UserSubmitDTO;
-import com.apexcode.friend.elasticsearch.QuestionESRepository;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.apexcode.friend.mapper.question.QuestionMapper;
 import com.apexcode.friend.mapper.user.UserSubmitMapper;
 import com.apexcode.friend.rabbitmq.JudgeProducer;
@@ -39,9 +39,6 @@ import java.util.List;
  **/
 @Service
 public class UserQuestionServiceImpl implements IUserQuestionService {
-    @Autowired
-    private QuestionESRepository questionESRepository;
-
     @Autowired
     private QuestionMapper questionMapper;
 
@@ -81,6 +78,9 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
     @Override
     public UserQuestionResultVO exeResult(Long examId, Long questionId, String currentTime) {
         Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null || questionId == null) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
         UserSubmit userSubmit = userSubmitMapper.selectCurrentUserSubmit(userId, examId, questionId, currentTime);
         UserQuestionResultVO resultVO = new UserQuestionResultVO();
         if (userSubmit == null) {
@@ -88,6 +88,7 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
             resultVO.setPass(QuestionResType.IN_JUDGE.getValue());
         } else {
             resultVO.setPass(userSubmit.getPass());
+            resultVO.setScore(userSubmit.getScore());
             resultVO.setExeMessage(userSubmit.getExeMessage());
             if (StrUtil.isNotEmpty(userSubmit.getCaseJudgeRes())) {
                 resultVO.setUserExeResultList(JSON.parseArray(userSubmit.getCaseJudgeRes(), UserExeResult.class));
@@ -96,63 +97,43 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
         return resultVO;
     }
 
-    /**
-     * 构建用于评判的提交DTO对象
-     * 根据用户提交的信息，从ES或数据库查询题目详情，组装评判所需的完整数据
-     *
-     * @param submitDTO 用户提交的DTO，包含题目ID、考试ID、用户代码等
-     * @return JudgeSubmitDTO 评判所需的完整DTO，包含题目信息、测试用例等
-     */
     private JudgeSubmitDTO buildJudgeSubmitDTO(UserSubmitDTO submitDTO) {
-        // 获取题目ID，用于后续查询
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
         Long questionId = submitDTO.getQuestionId();
-
-        // 优先从Elasticsearch查询题目信息，快速获取缓存数据
-        QuestionES questionES = questionESRepository.findById(questionId).orElse(null);
-
-        // 初始化评判DTO对象，准备填充数据
-        JudgeSubmitDTO judgeSubmitDTO = new JudgeSubmitDTO();
-
-        // 根据ES查询结果，决定数据来源
-        if (questionES != null) {
-            // ES命中：直接拷贝题目信息到评判DTO
-            BeanUtil.copyProperties(questionES, judgeSubmitDTO);
-        } else {
-            // ES未命中：从数据库查询题目信息
-            Question question = questionMapper.selectById(questionId);
-            // 将数据库查询结果拷贝到评判DTO
-            BeanUtil.copyProperties(question, judgeSubmitDTO);
-            // 将数据库数据转换为ES对象，用于缓存
-            questionES = BeanUtil.copyProperties(question, QuestionES.class);
-            // 同步到ES，更新缓存以供后续使用
-            questionESRepository.save(questionES);
+        Long examId = submitDTO.getExamId();
+        if (userId == null || questionId == null || StrUtil.isBlank(submitDTO.getUserCode())) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
+        if (examId != null && !userSubmitMapper.canSubmit(userId, examId, questionId)) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
         }
 
-        // 设置用户ID，从线程局部变量获取当前登录用户
-        judgeSubmitDTO.setUserId(ThreadLocalUtil.get(Constants.USER_ID, Long.class));
-
-        // 设置考试ID，从用户提交中获取
-        judgeSubmitDTO.setExamId(submitDTO.getExamId());
-
-        // 设置编程语言类型，从用户提交中获取
-        judgeSubmitDTO.setProgramType(submitDTO.getProgramType());
-
-        // 拼接用户代码和题目主函数，形成完整可执行代码
-        judgeSubmitDTO.setUserCode(codeConnect(submitDTO.getUserCode(), questionES.getMainFuc()));
-
-        // 解析题目测试用例，从JSON字符串转为对象列表
-        List<QuestionCase> questionCaseList = JSONUtil.toList(questionES.getQuestionCase(), QuestionCase.class);
-
-        // 提取输入用例列表，用于评判输入
-        List<String> inputList = questionCaseList.stream().map(QuestionCase::getInput).toList();
-        judgeSubmitDTO.setInputList(inputList);
-
-        // 提取期望输出列表，用于评判对比
-        List<String> outputList = questionCaseList.stream().map(QuestionCase::getOutput).toList();
-        judgeSubmitDTO.setOutputList(outputList);
-
-        // 返回组装好的评判DTO
-        return judgeSubmitDTO;
+        // 编辑题目后搜索索引可能滞后，判题统一读取当前题目。
+        Question question = questionMapper.selectById(questionId);
+        if (question == null) {
+            throw new ServiceException(ResultCode.FAILED_NOT_EXISTS);
+        }
+        JudgeSubmitDTO request = BeanUtil.copyProperties(question, JudgeSubmitDTO.class);
+        request.setSubmitId(IdWorker.getId());
+        request.setUserId(userId);
+        request.setExamId(examId);
+        request.setProgramType(submitDTO.getProgramType());
+        if (StrUtil.isBlank(question.getMainFuc()) || StrUtil.isBlank(question.getQuestionCase())) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
+        request.setUserCode(codeConnect(submitDTO.getUserCode(), question.getMainFuc()));
+        try {
+            List<QuestionCase> cases = JSONUtil.toList(question.getQuestionCase(), QuestionCase.class);
+            if (cases == null || cases.stream().anyMatch(java.util.Objects::isNull)) {
+                throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+            }
+            request.setInputList(cases.stream().map(QuestionCase::getInput).toList());
+            request.setOutputList(cases.stream().map(QuestionCase::getOutput).toList());
+            request.validate();
+        } catch (JSONException | IllegalArgumentException e) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
+        return request;
     }
 
     private String codeConnect(String userCode, String mainFunc) {
@@ -161,6 +142,6 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
         if (targetLastIndex != -1) {
             return userCode.substring(0, targetLastIndex) + "\n" + mainFunc + "\n" + userCode.substring(targetLastIndex);
         }
-        throw new ServiceException(ResultCode.FAILED);
+        throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
     }
 }

@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.0.1</version>
+        <version>3.0.13</version>
         <relativePath/>
     </parent>
 
@@ -28,11 +28,10 @@
 
     <!-- 项目属性配置 -->
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
-        <maven.compiler.release>21</maven.compiler.release>
+        <java.version>21</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
         <lombok.version>1.18.36</lombok.version>
-        <spring-boot.version>3.0.1</spring-boot.version>
+        <spring-boot.version>3.0.13</spring-boot.version>
         <spring-cloud-alibaba.version>2022.0.0.0-RC2</spring-cloud-alibaba.version>
         <spring-cloud.version>2022.0.0</spring-cloud.version>
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
@@ -41,7 +40,6 @@
         <hutool-all.version>5.8.22</hutool-all.version>
         <springdoc-openapi.version>2.2.0</springdoc-openapi.version>
         <jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
-        <pagehelper.boot.version>2.0.0</pagehelper.boot.version>
         <pagehelper.boot.version>2.0.0</pagehelper.boot.version>
         <xxl-job.version>2.4.0</xxl-job.version>
         <transmittable-thread-local.version>2.14.4</transmittable-thread-local.version>
@@ -69,7 +67,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <scope>annotationProcessor</scope>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 

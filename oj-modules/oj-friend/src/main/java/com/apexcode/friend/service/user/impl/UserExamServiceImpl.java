@@ -3,15 +3,16 @@ package com.apexcode.friend.service.user.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import com.apexcode.common.core.constants.CacheConstants;
 import com.apexcode.common.core.constants.Constants;
+import com.apexcode.common.core.domain.PageQueryDTO;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.common.core.enums.ExamListType;
 import com.apexcode.common.core.enums.ResultCode;
 import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.common.security.exception.ServiceException;
-import com.apexcode.common.security.service.TokenService;
 import com.apexcode.friend.domain.exam.Exam;
 import com.apexcode.friend.domain.exam.UserExam;
 import com.apexcode.friend.domain.exam.dto.ExamQueryDTO;
+import com.apexcode.friend.domain.exam.vo.ExamRankVO;
 import com.apexcode.friend.domain.exam.vo.ExamVO;
 import com.apexcode.friend.manager.ExamCacheManager;
 import com.apexcode.friend.mapper.exam.ExamMapper;
@@ -21,6 +22,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -37,7 +39,6 @@ import java.util.List;
 public class UserExamServiceImpl implements IUserExamService {
 
 
-
     @Autowired
     private ExamMapper examMapper;
 
@@ -45,24 +46,22 @@ public class UserExamServiceImpl implements IUserExamService {
     private UserExamMapper userExamMapper;
 
     @Autowired
-    private TokenService tokenService;
-
-    @Autowired
     private ExamCacheManager examCacheManager;
 
     @Override
     public int enter(String token, Long examId) {
-//        竞赛不存在
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (examId == null || userId == null) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
         Exam exam = examMapper.selectById(examId);
-        if (exam == null) {
+        if (exam == null || !Constants.TRUE.equals(exam.getStatus())) {
             throw new ServiceException(ResultCode.FAILED_NOT_EXISTS) ;
         }
-        if(exam.getStartTime().isBefore(LocalDateTime.now())){
+        if (!exam.getStartTime().isAfter(LocalDateTime.now())) {
             throw new ServiceException(ResultCode.EXAM_STARTED);
         }
 
-//        Long userId = tokenService.getUserId(token,secret);
-        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
         UserExam userExam = userExamMapper.selectOne(new LambdaQueryWrapper<UserExam>()
                 .eq(UserExam::getExamId, examId)
                 .eq(UserExam::getUserId, userId));
@@ -70,13 +69,25 @@ public class UserExamServiceImpl implements IUserExamService {
             throw new ServiceException(ResultCode.USER_EXAM_HAS_ENTER);
         }
 
-//        存储到redis
-        examCacheManager.addUserExamCache(userId, examId);
-
         userExam = new UserExam();
         userExam.setExamId(examId);
         userExam.setUserId(userId);
-        return userExamMapper.insert(userExam);
+        int inserted;
+        try {
+            inserted = userExamMapper.insert(userExam);
+        } catch (DuplicateKeyException e) {
+            throw new ServiceException(ResultCode.USER_EXAM_HAS_ENTER);
+        }
+        if (inserted > 0) {
+            examCacheManager.addUserExamCache(userId, examId);
+        }
+        return inserted;
+    }
+
+    @Override
+    public List<ExamRankVO> rank(Long examId, PageQueryDTO page) {
+        PageHelper.startPage(page.getPageNum(), page.getPageSize());
+        return userExamMapper.selectExamRankList(examId);
     }
 
     //先查询缓存（u:e:l:用户id）  如果缓存能够查询到

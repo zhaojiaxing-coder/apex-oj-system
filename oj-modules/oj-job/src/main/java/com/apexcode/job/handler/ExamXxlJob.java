@@ -20,11 +20,10 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @ClassName ExamXxlJob
@@ -37,6 +36,9 @@ import java.util.stream.Collectors;
 @Component
 @Slf4j
 public class ExamXxlJob {
+
+    @Autowired
+    private TransactionTemplate transactions;
 
     @Autowired
     private ExamMapper examMapper;
@@ -60,16 +62,17 @@ public class ExamXxlJob {
     public void examListOrganizeHandler() {
         //  统计哪些竞赛应该存入未完赛的列表中  哪些竞赛应该存入历史竞赛列表中   统计出来了之后，再存入对应的缓存中
         log.info("*** examListOrganizeHandler ***");
+        LocalDateTime cutoff = LocalDateTime.now();
         List<Exam> unFinishList = examMapper.selectList(new LambdaQueryWrapper<Exam>()
                 .select(Exam::getExamId, Exam::getTitle, Exam::getStartTime, Exam::getEndTime)
-                .gt(Exam::getEndTime, LocalDateTime.now())
+                .gt(Exam::getEndTime, cutoff)
                 .eq(Exam::getStatus, Constants.TRUE)
                 .orderByDesc(Exam::getCreateTime));
         refreshCache(unFinishList, CacheConstants.EXAM_UNFINISHED_LIST);
 
         List<Exam> historyList = examMapper.selectList(new LambdaQueryWrapper<Exam>()
                 .select(Exam::getExamId, Exam::getTitle, Exam::getStartTime, Exam::getEndTime)
-                .le(Exam::getEndTime, LocalDateTime.now())
+                .le(Exam::getEndTime, cutoff)
                 .eq(Exam::getStatus, Constants.TRUE)
                 .orderByDesc(Exam::getCreateTime));
 
@@ -86,78 +89,84 @@ public class ExamXxlJob {
                 .eq(Exam::getStatus, Constants.TRUE)
                 .ge(Exam::getEndTime, minusDateTime)
                 .le(Exam::getEndTime, now));
-        if (CollectionUtil.isEmpty(examList)) {
-            return;
+        for (Exam exam : examList) {
+            try {
+                Settlement result = transactions.execute(status -> settle(exam));
+                if (result != null) {
+                    publishCache(exam.getExamId(), result);
+                }
+            } catch (RuntimeException e) {
+                // 单场失败不阻塞后续竞赛；下一轮调度会重试，已提交的排名不会重复通知。
+                log.error("竞赛结算失败 examId={}", exam.getExamId(), e);
+            }
         }
-        Set<Long> examIdSet = examList.stream().map(Exam::getExamId).collect(Collectors.toSet());
-        List<UserScore> userScoreList = userSubmitMapper.selectUserScoreList(examIdSet);
-        Map<Long, List<UserScore>> userScoreMap = userScoreList.stream().collect(Collectors.groupingBy(UserScore::getExamId));
-        createMessage(examList, userScoreMap);
     }
 
-    private void createMessage(List<Exam> examList, Map<Long, List<UserScore>> userScoreMap) {
-        List<MessageText> messageTextList = new ArrayList<>();
-        List<Message> messageList = new ArrayList<>();
-        for (Exam exam : examList) {
-            Long examId = exam.getExamId();
-            List<UserScore> userScoreList = userScoreMap.get(examId);
-            if (CollectionUtil.isEmpty(userScoreList)) {
-                log.warn("竞赛 {} 没有可结算的提交记录，跳过", examId);
+    private record Settlement(List<UserScore> scores, List<Message> messages, List<MessageText> texts) {}
+
+    private Settlement settle(Exam exam) {
+        // 同一场比赛的两个调度实例依次读取上次已提交的排名。
+        if (userExamMapper.lockFinishedExam(exam.getExamId()) == null) {
+            return null;
+        }
+        List<UserScore> scores = userSubmitMapper.selectUserScoreList(exam.getExamId());
+        List<MessageText> texts = new ArrayList<>();
+        List<Message> messages = new ArrayList<>();
+        for (int i = 0; i < scores.size(); i++) {
+            UserScore score = scores.get(i);
+            int rank = i + 1;
+            boolean rankChanged = !Objects.equals(score.getExamRank(), rank);
+            score.setExamRank(rank);
+            userExamMapper.updateUserScoreAndRank(score);
+            if (!rankChanged) {
                 continue;
             }
-            int totalUser = userScoreList.size();
-            int examRank = 1;
-            for (UserScore userScore : userScoreList) {
-                String msgTitle = exam.getTitle() + "——排名情况";
-                String msgContent = "您所参与的竞赛：" + exam.getTitle()
-                        + "，本次参与竞赛一共" + totalUser + "人， 您排名第" + examRank + "名！";
-                userScore.setExamRank(examRank);
-                MessageText messageText = new MessageText();
-                messageText.setMessageTitle(msgTitle);
-                messageText.setMessageContent(msgContent);
-                messageText.setCreateBy(Constants.SYSTEM_USER_ID);
-                messageTextList.add(messageText);
-                Message message = new Message();
-                message.setSendId(Constants.SYSTEM_USER_ID);
-                message.setCreateBy(Constants.SYSTEM_USER_ID);
-                message.setRecId(userScore.getUserId());
-                messageList.add(message);
-                examRank++;
+
+            MessageText text = new MessageText();
+            text.setMessageTitle(exam.getTitle() + "——排名情况");
+            text.setMessageContent("您在竞赛《" + exam.getTitle() + "》中排名第" + rank + "名。");
+            text.setCreateBy(Constants.SYSTEM_USER_ID);
+            texts.add(text);
+
+            Message message = new Message();
+            message.setSendId(Constants.SYSTEM_USER_ID);
+            message.setCreateBy(Constants.SYSTEM_USER_ID);
+            message.setRecId(score.getUserId());
+            messages.add(message);
+        }
+        if (!texts.isEmpty()) {
+            if (!messageTextService.batchInsert(texts)) {
+                throw new IllegalStateException("保存竞赛消息内容失败");
             }
-            userExamMapper.updateUserScoreAndRank(userScoreList);
-            redisService.rightPushAll(getExamRankListKey(examId), userScoreList);
+            for (int i = 0; i < messages.size(); i++) {
+                messages.get(i).setTextId(texts.get(i).getTextId());
+            }
+            if (!messageService.batchInsert(messages)) {
+                throw new IllegalStateException("保存竞赛消息失败");
+            }
         }
-
-        messageTextService.batchInsert(messageTextList);
-        Map<String, MessageTextVO> messageTextVOMap = new HashMap<>();
-        for (int i = 0; i < messageTextList.size(); i++) {
-            MessageText messageText = messageTextList.get(i);
-            MessageTextVO messageTextVO = new MessageTextVO();
-            BeanUtil.copyProperties(messageText, messageTextVO);
-            String msgDetailKey = getMsgDetailKey(messageText.getTextId());
-            messageTextVOMap.put(msgDetailKey, messageTextVO);
-            Message message = messageList.get(i);
-            message.setTextId(messageText.getTextId());
-        }
-        messageService.batchInsert(messageList);
-
-        //redis 操作
-        Map<Long, List<Message>> userMsgMap = messageList.stream().collect(Collectors.groupingBy(Message::getRecId));
-        Iterator<Map.Entry<Long, List<Message>>> iterator = userMsgMap.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<Long, List<Message>> entry = iterator.next();
-            Long recId = entry.getKey();
-            String userMsgListKey = getUserMsgListKey(recId);
-            List<Long> userMsgTextIdList = entry.getValue().stream().map(Message::getTextId).toList();
-            redisService.rightPushAll(userMsgListKey, userMsgTextIdList);
-        }
-        redisService.multiSet(messageTextVOMap);
+        return new Settlement(scores, messages, texts);
     }
 
-
+    private void publishCache(Long examId, Settlement result) {
+        String rankKey = getExamRankListKey(examId);
+        redisService.replaceList(rankKey, result.scores());
+        if (result.messages().isEmpty()) {
+            return;
+        }
+        Map<String, MessageTextVO> details = new HashMap<>();
+        for (MessageText text : result.texts()) {
+            details.put(getMsgDetailKey(text.getTextId()), BeanUtil.copyProperties(text, MessageTextVO.class));
+        }
+        redisService.multiSet(details);
+        for (Message message : result.messages()) {
+            redisService.rightPushAll(getUserMsgListKey(message.getRecId()), List.of(message.getTextId()));
+        }
+    }
 
     public void refreshCache(List<Exam> examList, String examListKey) {
         if (CollectionUtil.isEmpty(examList)) {
+            redisService.deleteObject(examListKey);
             return;
         }
 
@@ -168,8 +177,7 @@ public class ExamXxlJob {
             examIdList.add(exam.getExamId());
         }
         redisService.multiSet(examMap);  //刷新详情缓存
-        redisService.deleteObject(examListKey);
-        redisService.rightPushAll(examListKey, examIdList);      //刷新列表缓存
+        redisService.replaceList(examListKey, examIdList);
     }
 
     private String getDetailKey(Long examId) {

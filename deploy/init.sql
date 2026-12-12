@@ -125,17 +125,19 @@ CREATE TABLE tb_user_submit (
     question_id bigint unsigned NOT NULL COMMENT '题目id',
     exam_id bigint unsigned COMMENT '竞赛id，练习提交为 NULL',
     program_type tinyint NOT NULL COMMENT '代码类型 0:Java 1:C++ 2:Go',
-    user_code text NOT NULL COMMENT '用户代码',
+    user_code mediumtext NOT NULL COMMENT '用户代码',
     pass tinyint NOT NULL COMMENT '0:未通过 1:通过',
     exe_message varchar(500) NOT NULL COMMENT '执行结果',
-    case_judge_res text COMMENT '逐用例判题明细（JSON）',
+    case_judge_res longtext COMMENT '逐用例判题明细（JSON）',
     score int NOT NULL DEFAULT 0 COMMENT '得分',
     create_by bigint unsigned NOT NULL COMMENT '创建人',
-    create_time datetime NOT NULL COMMENT '创建时间',
+    create_time datetime(3) NOT NULL COMMENT '创建时间',
     update_by bigint unsigned COMMENT '更新人',
-    update_time datetime COMMENT '更新时间',
+    update_time datetime(3) COMMENT '更新时间',
     PRIMARY KEY (submit_id),
-    KEY idx_user_question (user_id, question_id, exam_id)
+    exam_scope bigint unsigned GENERATED ALWAYS AS (COALESCE(exam_id, 0)) STORED,
+    is_practice tinyint GENERATED ALWAYS AS (exam_id IS NULL) STORED,
+    UNIQUE KEY idx_user_question (user_id, question_id, exam_scope, is_practice)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '代码提交';
 
 

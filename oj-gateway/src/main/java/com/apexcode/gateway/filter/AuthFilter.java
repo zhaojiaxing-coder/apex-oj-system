@@ -88,8 +88,8 @@ public class AuthFilter implements GlobalFilter, Ordered {
 
         //通过redis中存储的数据，来控制jwt的过期时间
         String userKey = JwtUtils.getUserKey(claims);  //获取jwt中的key
-        boolean isLogin = redisService.hasKey(getTokenKey(userKey));         //7c114ab4-e4d7-4392-8630-3e248a9cb335         //42752c9a-009a-47bb-8a9c-1d34f4287944
-        if (!isLogin) {
+        LoginUser user = redisService.getCacheObject(getTokenKey(userKey), LoginUser.class);
+        if (user == null) {
             return unauthorizedResponse(exchange, "登录状态已过期");
         }
         String userId = JwtUtils.getUserId(claims);  //判断jwt中的信息是否完整
@@ -100,7 +100,6 @@ public class AuthFilter implements GlobalFilter, Ordered {
         //token 是正确的 并且没有过期
         //判断redis存储  关于用户身份认证的信息是否是对的
         //判断当前请求 请求的是C端功能（只有C端用户可以请求）  还是B端功能  （只有管理员可以请求）
-        LoginUser user = redisService.getCacheObject(getTokenKey(userKey), LoginUser.class);
         if (underPrefix(url, HttpConstants.SYSTEM_URL_PREFIX)
                 && !UserIdentity.ADMIN.getValue().equals(user.getIdentity())) {
             return unauthorizedResponse(exchange, "令牌验证失败");

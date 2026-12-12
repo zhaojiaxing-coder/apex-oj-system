@@ -20,7 +20,7 @@
 | 单次空间限制 | 512 MiB |
 | 单次 stdout/stderr | 64 KiB |
 
-容器禁用网络，根文件系统只读，并丢弃全部 Linux capabilities。判题 exec 超时后，容器会被标记为不可复用并销毁。Docker 宿主机仍是高权限边界，应该单独部署判题服务并限制 Docker socket 的访问权限。
+容器禁用网络，根文件系统只读，丢弃全部 Linux capabilities，并以非 root 用户运行。每次提交使用独立容器，判题结束（包括超时与异常）后容器和临时源码会一并销毁。Docker 宿主机仍是高权限边界，应该单独部署判题服务并限制 Docker socket 的访问权限。
 
 ## 数据与日志
 

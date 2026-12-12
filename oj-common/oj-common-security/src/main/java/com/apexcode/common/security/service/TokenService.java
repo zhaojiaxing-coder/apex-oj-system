@@ -79,15 +79,8 @@ public class TokenService {
     }
 
     public void extendToken(String token, String secret) {
-        Claims claims;
-        try {
-            claims = JwtUtils.parseToken(token, secret); // 获取令牌中的信息，解析payload中的信息，存储着用户唯一标识信息
-            if (claims == null) {
-                log.error("解析 token 失败: tokenPresent={}", token != null && !token.isBlank());
-                return;
-            }
-        } catch (Exception e) {
-            log.error("解析 token 失败: tokenPresent={}", token != null && !token.isBlank(), e);
+        Claims claims = getClaims(token, secret);
+        if (claims == null) {
             return;
         }
         String userKey = JwtUtils.getUserKey(claims); // 获取jwt中的key
@@ -123,22 +116,8 @@ public class TokenService {
     }
 
     public Long getUserId(String token, String secret) {
-        Claims claims;
-        try {
-            claims = JwtUtils.parseToken(token, secret); //获取令牌中信息  解析payload中信息  存储着用户唯一标识信息
-            if (claims == null) {
-                log.error("解析token：{}, 出现异常", token);
-                return null;
-            }
-        } catch (Exception e) {
-            log.error("解析token：{}, 出现异常", token, e);
-            return null;
-        }
-        return Long.valueOf(JwtUtils.getUserId(claims));  //获取jwt中的key
+        return getUserId(getClaims(token, secret));
     }
-
-
-
 
     public String getUserKey(Claims claims) {
         if (claims == null) return null;
@@ -155,18 +134,12 @@ public class TokenService {
     }
 
     public Claims getClaims(String token, String secret) {
-        Claims claims;
         try {
-            claims = JwtUtils.parseToken(token, secret); //获取令牌中信息  解析payload中信息  存储着用户唯一标识信息
-            if (claims == null) {
-                log.error("解析token：{}, 出现异常", token);
-                return null;
-            }
+            return JwtUtils.parseToken(token, secret);
         } catch (Exception e) {
-            log.error("解析token：{}, 出现异常", token, e);
+            log.warn("令牌解析失败，异常类型 {}", e.getClass().getSimpleName());
             return null;
         }
-        return claims;
     }
 
     public void refreshLoginUser(String nickName, String headImage, String userKey) {

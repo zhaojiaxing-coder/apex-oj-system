@@ -1,8 +1,6 @@
-package com.apexcode.judge.domain;
+package com.apexcode.api.domain.dto;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /** 判题服务的二次边界校验，避免把客户端提交直接当成可信资源配置。 */
@@ -19,7 +17,7 @@ public final class JudgeSubmissionPolicy {
 
     public static void validate(String userCode, List<String> inputs, List<String> outputs,
                                 Long timeLimit, Long spaceLimit) {
-        if (userCode == null || userCode.getBytes(StandardCharsets.UTF_8).length > MAX_CODE_BYTES) {
+        if (userCode == null || userCode.isBlank() || userCode.getBytes(StandardCharsets.UTF_8).length > MAX_CODE_BYTES) {
             throw new IllegalArgumentException("用户代码不能为空且不能超过 256KB");
         }
         if (inputs == null || outputs == null || inputs.isEmpty() || inputs.size() != outputs.size()) {
@@ -43,20 +41,6 @@ public final class JudgeSubmissionPolicy {
     private static void checkCase(String value, String label, int index) {
         if (value == null || value.getBytes(StandardCharsets.UTF_8).length > MAX_CASE_BYTES) {
             throw new IllegalArgumentException(label + "用例过大: " + index);
-        }
-    }
-
-    public static String fingerprint(String value) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest((value == null ? "" : value).getBytes(StandardCharsets.UTF_8));
-            StringBuilder result = new StringBuilder(16);
-            for (int i = 0; i < 8; i++) {
-                result.append(String.format("%02x", digest[i]));
-            }
-            return result.toString();
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("JRE 缺少 SHA-256", exception);
         }
     }
 }

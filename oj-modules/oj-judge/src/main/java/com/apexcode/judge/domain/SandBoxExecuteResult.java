@@ -14,7 +14,7 @@ public class SandBoxExecuteResult {
 
     private List<String> outputList; //执行结果
 
-    private Long useMemory;  //占用内存  kb
+    private Long useMemory;  // 占用内存，字节
 
     private Long useTime;   //消耗时间   ms
 

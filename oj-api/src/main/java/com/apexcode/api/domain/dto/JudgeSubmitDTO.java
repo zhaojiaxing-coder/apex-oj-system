@@ -9,6 +9,9 @@ import java.util.List;
 @Setter
 public class JudgeSubmitDTO {
 
+    // 入口生成，Feign、MQ 重投和判题落库共用同一个 ID。
+    private Long submitId;
+
     private Long userId;
 
     private Long examId;
@@ -35,4 +38,12 @@ public class JudgeSubmitDTO {
 
     //期望输出数据
     private List<String> outputList;
+
+    public void validate() {
+        if (userId == null || questionId == null || !Integer.valueOf(0).equals(programType)
+                || difficulty == null || difficulty < 1 || difficulty > 3) {
+            throw new IllegalArgumentException("判题上下文不完整或题目难度无效");
+        }
+        JudgeSubmissionPolicy.validate(userCode, inputList, outputList, timeLimit, spaceLimit);
+    }
 }
