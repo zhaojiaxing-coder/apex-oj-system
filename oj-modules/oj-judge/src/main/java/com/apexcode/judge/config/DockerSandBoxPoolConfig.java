@@ -37,6 +37,7 @@ public class DockerSandBoxPoolConfig {
 
     @Bean
     public DockerClient createDockerClient() {
+        DockerHostPolicy.validate(dockerHost);
         DefaultDockerClientConfig clientConfig = DefaultDockerClientConfig.createDefaultConfigBuilder()
                 .withDockerHost(dockerHost)
                 .build();

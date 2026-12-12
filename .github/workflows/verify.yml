@@ -1,0 +1,22 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run fast judge guardrail tests
+        run: mvn -pl oj-modules/oj-judge -am -Dtest=JudgeGuardrailsTest -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Check repository hygiene
+        run: |
+          test -z "$(find . -type f \( -name '*.iml' -o -name '*.log' \) -not -path './.git/*')"
+          ! rg -n --hidden -g '!*.jar' -g '!*.dic' 'BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY|AKIA[0-9A-Z]{16}' .

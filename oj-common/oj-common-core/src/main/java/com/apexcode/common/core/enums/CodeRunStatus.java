@@ -19,7 +19,9 @@ public enum CodeRunStatus {
 
     OUT_OF_MEMORY(7, "运行结果正确，但是超出空间限制"),
 
-    OUT_OF_TIME(8, "运行结果正确，但是超出时间限制");
+    OUT_OF_TIME(8, "运行结果正确，但是超出时间限制"),
+
+    OUTPUT_LIMIT(9, "程序输出超过限制");
 
     private Integer value;
 

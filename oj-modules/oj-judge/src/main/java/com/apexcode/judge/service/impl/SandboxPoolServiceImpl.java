@@ -2,7 +2,6 @@ package com.apexcode.judge.service.impl;
 
 import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.constants.JudgeConstants;
@@ -11,6 +10,7 @@ import com.apexcode.judge.callback.DockerStartResultCallback;
 import com.apexcode.judge.callback.StatisticsCallback;
 import com.apexcode.judge.config.DockerSandBoxPool;
 import com.apexcode.judge.domain.CompileResult;
+import com.apexcode.judge.domain.CommandLineArguments;
 import com.apexcode.judge.domain.SandBoxExecuteResult;
 import com.apexcode.judge.service.ISandboxPoolService;
 import com.github.dockerjava.api.DockerClient;
@@ -82,13 +82,15 @@ public class SandboxPoolServiceImpl implements ISandboxPoolService {
                     .exec(resultCallback)
                     .awaitCompletion(COMPILE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
             if (!finished) {
+                sandBoxPool.discardContainer(containerId);
                 compileResult.setCompiled(false);
                 compileResult.setExeMessage("编译超时");
                 return compileResult;
             }
-            if (CodeRunStatus.FAILED.equals(resultCallback.getCodeRunStatus())) {
+            if (resultCallback.isOutputLimitExceeded() || isExecFailed(cmdId)) {
                 compileResult.setCompiled(false);
-                compileResult.setExeMessage(resultCallback.getErrorMessage());
+                compileResult.setExeMessage(resultCallback.isOutputLimitExceeded()
+                        ? CodeRunStatus.OUTPUT_LIMIT.getMsg() : resultCallback.getErrorMessage());
             } else {
                 compileResult.setCompiled(true);
             }
@@ -116,9 +118,13 @@ public class SandboxPoolServiceImpl implements ISandboxPoolService {
                         .exec(resultCallback)
                         .awaitCompletion(timeLimit, TimeUnit.SECONDS);
                 if (!finished) {
+                    sandBoxPool.discardContainer(containerId);
                     return SandBoxExecuteResult.fail(CodeRunStatus.OUT_OF_TIME);
                 }
-                if (CodeRunStatus.FAILED.equals(resultCallback.getCodeRunStatus())) {
+                if (resultCallback.isOutputLimitExceeded()) {
+                    return SandBoxExecuteResult.fail(CodeRunStatus.OUTPUT_LIMIT);
+                }
+                if (isExecFailed(cmdId)) {
                     return SandBoxExecuteResult.fail(CodeRunStatus.NOT_ALL_PASSED);
                 }
             } catch (InterruptedException e) {
@@ -142,10 +148,18 @@ public class SandboxPoolServiceImpl implements ISandboxPoolService {
         return getSanBoxResult(inputList, outList, maxMemory, maxUseTime);
     }
 
+    private boolean isExecFailed(String execId) {
+        Integer exitCode = dockerClient.inspectExecCmd(execId).exec().getExitCode();
+        return exitCode != null && exitCode != 0;
+    }
+
     private String createExecCmd(String[] javaCmdArr, String inputArgs, String containerId) {
         if (!StrUtil.isEmpty(inputArgs)) {
-            String[] inputArray = inputArgs.split(" ");
-            javaCmdArr = ArrayUtil.append(javaCmdArr, inputArray);
+            String[] inputArray = CommandLineArguments.parse(inputArgs);
+            String[] command = new String[javaCmdArr.length + inputArray.length];
+            System.arraycopy(javaCmdArr, 0, command, 0, javaCmdArr.length);
+            System.arraycopy(inputArray, 0, command, javaCmdArr.length, inputArray.length);
+            javaCmdArr = command;
         }
         ExecCreateCmdResponse cmdResponse = dockerClient.execCreateCmd(containerId)
                 .withCmd(javaCmdArr)

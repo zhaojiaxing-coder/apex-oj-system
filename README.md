@@ -9,7 +9,7 @@
   <a href="https://gitee.com/have-a-cup-of-java11/apex-oj-system"><img src="https://gitee.com/have-a-cup-of-java11/apex-oj-system/badge/star.svg?theme=dark" alt="Gitee Star"></a>
   <a href="https://gitee.com/have-a-cup-of-java11/apex-oj-system"><img src="https://gitee.com/have-a-cup-of-java11/apex-oj-system/badge/fork.svg?theme=dark" alt="Gitee Fork"></a>
   <br/>
-  <img src="https://img.shields.io/badge/Java-17-FF9900?style=flat-square&logo=openjdk&logoColor=white" alt="Java">
+  <img src="https://img.shields.io/badge/Java-21-FF9900?style=flat-square&logo=openjdk&logoColor=white" alt="Java">
   <img src="https://img.shields.io/badge/Spring%20Boot-3.0.1-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring%20Boot">
   <img src="https://img.shields.io/badge/Spring%20Cloud-2022.0-6DB33F?style=flat-square" alt="Spring%20Cloud">
   <img src="https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL">
@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <sub><code>1 个网关</code> · <code>4 个业务服务</code> · <code>9 个公共组件</code> · <code>187 个 Java 源文件</code> · <code>9 张表</code></sub>
+  <sub><code>1 个网关</code> · <code>4 个业务服务</code> · <code>9 个公共组件</code> · <code>Java 17</code> · <code>竞赛型判题</code></sub>
 </p>
 
 ---
@@ -67,7 +67,8 @@ Apex OJ 是一个面向算法竞赛与教学场景的微服务在线判题系统
 
 ## 项目亮点
 
-- **隔离评测**：Docker 容器池，禁用网络、只读根文件系统、限制内存 / CPU / 单用例运行时长。
+- **隔离评测**：Docker 容器池，禁用网络、只读根文件系统、丢弃 Linux capabilities、禁止新增权限、限制进程数与内存 / CPU / 单用例运行时长。
+- **判题护栏**：服务端校验代码、用例与资源上限，限制输出体积，超时或失败容器会被销毁并补充干净实例。
 - **异步判题**：RabbitMQ 解耦提交与执行，判题服务可独立扩容；同时保留 OpenFeign 同步链路，便于即时回显。
 - **可撤销会话**：JWT 负责“你是谁”，Redis 负责“你还在不在”；登出、封禁等会话失效立即生效。
 - **中文检索**：Elasticsearch + IK 分词，支持关键词、难度与组合过滤。
@@ -246,7 +247,7 @@ apex-oj-system/
 
 ## 快速开始
 
-**环境要求**：JDK 17、Maven 3.8+、MySQL 8、Redis、RabbitMQ、Elasticsearch 8（含 IK）、Nacos 2、Docker（开启 Remote API）。
+**环境要求**：JDK 21、Maven 3.8+、MySQL 8、Redis、RabbitMQ、Elasticsearch 8（含 IK）、Nacos 2、Docker（开启 Remote API）。
 
 ```bash
 # 1. 初始化数据库（脚本会创建 apex_oj 库并建表）
@@ -254,7 +255,7 @@ apex-oj-system/
 mysql -uroot -p --default-character-set=utf8mb4 < deploy/init.sql
 
 # 2. 启动中间件：MySQL / Redis / RabbitMQ / Elasticsearch / Nacos
-#    判题服务还需要 Docker Remote API（默认 tcp://localhost:2375）
+#    判题服务还需要本机 Docker socket，或绑定在回环地址的 Docker Remote API
 
 # 3. 在 Nacos 中创建各服务配置
 #    Data ID 形如 oj-gateway-local.yaml、oj-system-local.yaml、
@@ -272,7 +273,17 @@ mvn -pl oj-modules/oj-job    spring-boot:run
 mvn -pl oj-gateway           spring-boot:run
 ```
 
-> 仓库内只保留 `bootstrap.yml`（Nacos 地址与命名空间），运行配置全部外置；端口、账号、地址按实际环境填写。管理员账号与题库数据需要自行初始化。
+> 仓库内只保留 `bootstrap.yml`（Nacos 地址与命名空间），运行配置全部外置。Docker 地址必须使用 `unix://...` 或 `tcp://127.0.0.1:2375`，程序会拒绝远程明文 Docker API。管理员账号与题库数据需要自行初始化。
+
+## 与 CodeDojo 的边界
+
+Apex OJ 聚焦组织型竞赛和教学评测，重点放在竞赛生命周期、中文题库检索、报名与赛后排名，以及 Java Docker 判题的容器租约、资源边界和结果回查。它不实现 CodeDojo 的题解社区、每日一题、多语言个人刷题和 AI 用例共识流程。两个项目可以分别展示竞赛组织能力和个人学习闭环，避免用同一套功能重复堆叠。
+
+## 安全边界
+
+判题服务接收的代码、输入和期望输出都按不可信数据处理。服务端会限制代码、用例数量、单用例大小、总输出和资源上限。Docker 容器启用无网络、只读根文件系统、capability drop、`no-new-privileges` 和进程数上限。超时或异常的容器会从池中隔离并销毁，避免残留进程污染下一次判题。
+
+完整的部署密钥、Docker Remote API、提交数据保留和生产环境检查说明见 [`docs/SECURITY.md`](docs/SECURITY.md)。
 
 ## 设计取舍
 

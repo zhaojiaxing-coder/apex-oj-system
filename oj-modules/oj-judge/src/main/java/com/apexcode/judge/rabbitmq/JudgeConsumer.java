@@ -18,7 +18,8 @@ public class JudgeConsumer {
 
     @RabbitListener(queues = RabbitMQConstants.OJ_WORK_QUEUE)
     public void consume(JudgeSubmitDTO judgeSubmitDTO) {
-        log.info("收到消息为: {}", judgeSubmitDTO);
+        log.info("收到判题消息 userId={}, questionId={}, examId={}", judgeSubmitDTO.getUserId(),
+                judgeSubmitDTO.getQuestionId(), judgeSubmitDTO.getExamId());
         judgeService.doJudgeJavaCode(judgeSubmitDTO);
     }
 }

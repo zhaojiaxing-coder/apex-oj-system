@@ -9,6 +9,7 @@ import com.apexcode.common.core.constants.Constants;
 import com.apexcode.common.core.enums.CodeRunStatus;
 import com.apexcode.common.core.constants.JudgeConstants;
 import com.apexcode.judge.domain.SandBoxExecuteResult;
+import com.apexcode.judge.domain.JudgeSubmissionPolicy;
 import com.apexcode.judge.domain.UserSubmit;
 import com.apexcode.judge.mapper.UserSubmitMapper;
 import com.apexcode.judge.service.IJudgeService;
@@ -33,9 +34,12 @@ public class JudgeServiceImpl implements IJudgeService {
 
     @Override
     public UserQuestionResultVO doJudgeJavaCode(JudgeSubmitDTO judgeSubmitDTO) {
-        log.info("---- 判题逻辑开始 -------");
+        log.info("判题开始 userId={}, questionId={}, examId={}", judgeSubmitDTO.getUserId(),
+                judgeSubmitDTO.getQuestionId(), judgeSubmitDTO.getExamId());
         UserQuestionResultVO userQuestionResultVO = new UserQuestionResultVO();
         try {
+            JudgeSubmissionPolicy.validate(judgeSubmitDTO.getUserCode(), judgeSubmitDTO.getInputList(),
+                    judgeSubmitDTO.getOutputList(), judgeSubmitDTO.getTimeLimit(), judgeSubmitDTO.getSpaceLimit());
             SandBoxExecuteResult sandBoxExecuteResult =
                     sandboxPoolService.exeJavaCode(judgeSubmitDTO.getUserId(), judgeSubmitDTO.getUserCode(), judgeSubmitDTO.getInputList());
             if (sandBoxExecuteResult != null && CodeRunStatus.SUCCEED.equals(sandBoxExecuteResult.getRunStatus())) {
@@ -126,7 +130,10 @@ public class JudgeServiceImpl implements IJudgeService {
             userExeResultList.add(userExeResult);
             if (!output.equals(exeOutPut)) {
                 passed = false;
-                log.info("输入：{}， 期望输出：{}， 实际输出：{} ", input, output, exeOutPut);
+                log.info("判题用例不匹配 userId={}, questionId={}, caseIndex={}, inputHash={}, expectedHash={}, actualHash={}",
+                        judgeSubmitDTO.getUserId(), judgeSubmitDTO.getQuestionId(), index,
+                        JudgeSubmissionPolicy.fingerprint(input), JudgeSubmissionPolicy.fingerprint(output),
+                        JudgeSubmissionPolicy.fingerprint(exeOutPut));
             }
         }
         return passed;

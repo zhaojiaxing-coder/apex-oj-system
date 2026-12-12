@@ -91,9 +91,31 @@ public class DockerSandBoxPool {
     }
 
     public void returnContainer(String containerId) {
+        if (!containerNameMap.containsKey(containerId)) {
+            return;
+        }
         if (!containerQueue.offer(containerId)) {
             log.error("沙箱容器归还失败，队列已满: {}", containerId);
         }
+    }
+
+    /** 超时或异常后的容器不能重新进入池，销毁后按原名称补充一个干净容器。 */
+    public synchronized void discardContainer(String containerId) {
+        String containerName = containerNameMap.remove(containerId);
+        if (containerName == null) {
+            return;
+        }
+        try {
+            dockerClient.killContainerCmd(containerId).exec();
+        } catch (RuntimeException ignored) {
+            log.debug("沙箱容器已停止或无法 kill: {}", containerId);
+        }
+        try {
+            dockerClient.removeContainerCmd(containerId).withForce(true).withRemoveVolumes(true).exec();
+        } catch (RuntimeException exception) {
+            log.warn("移除异常沙箱容器失败: {}", containerId, exception);
+        }
+        createContainer(containerName);
     }
 
     private void createContainer(String containerName) {
@@ -119,13 +141,13 @@ public class DockerSandBoxPool {
         //创建容器  限制资源   控制权限
         HostConfig hostConfig = getHostConfig(containerName);
         CreateContainerCmd containerCmd = dockerClient
-                .createContainerCmd(JudgeConstants.JAVA_ENV_IMAGE)
+                .createContainerCmd(sandboxImage)
                 .withName(containerName);
         CreateContainerResponse createContainerResponse = containerCmd
                 .withHostConfig(hostConfig)
                 .withAttachStderr(true)
                 .withAttachStdout(true)
-                .withTty(true)
+                .withTty(false)
                 .exec();
         //记录容器id
         String containerId = createContainerResponse.getId();
@@ -164,6 +186,9 @@ public class DockerSandBoxPool {
         hostConfig.withCpuCount(cpuLimit);
         hostConfig.withNetworkMode("none");  //禁用网络
         hostConfig.withReadonlyRootfs(true); //禁止在root目录写文件
+        hostConfig.withCapDrop(com.github.dockerjava.api.model.Capability.ALL);
+        hostConfig.withSecurityOpts(List.of("no-new-privileges:true"));
+        hostConfig.withPidsLimit(128L);
         return hostConfig;
     }
 

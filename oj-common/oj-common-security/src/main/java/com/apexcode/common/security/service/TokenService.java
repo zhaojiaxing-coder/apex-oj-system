@@ -83,11 +83,11 @@ public class TokenService {
         try {
             claims = JwtUtils.parseToken(token, secret); // 获取令牌中的信息，解析payload中的信息，存储着用户唯一标识信息
             if (claims == null) {
-                log.error("解析token: {}, 出现异常", token);
+                log.error("解析 token 失败: tokenPresent={}", token != null && !token.isBlank());
                 return;
             }
         } catch (Exception e) {
-            log.error("解析token: {}, 出现异常", token, e);
+            log.error("解析 token 失败: tokenPresent={}", token != null && !token.isBlank(), e);
             return;
         }
         String userKey = JwtUtils.getUserKey(claims); // 获取jwt中的key
