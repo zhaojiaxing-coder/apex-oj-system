@@ -7,6 +7,7 @@ import com.github.dockerjava.netty.NettyDockerCmdExecFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import io.micrometer.core.instrument.MeterRegistry;
 
 @Configuration
 public class DockerSandBoxPoolConfig {
@@ -48,9 +49,9 @@ public class DockerSandBoxPoolConfig {
     }
 
     @Bean
-    public DockerSandBoxPool createDockerSandBoxPool(DockerClient dockerClient) {
+    public DockerSandBoxPool createDockerSandBoxPool(DockerClient dockerClient, MeterRegistry meterRegistry) {
         DockerSandBoxPool dockerSandBoxPool = new DockerSandBoxPool(dockerClient, sandboxImage, volumeDir, memoryLimit,
-                memorySwapLimit, cpuLimit, poolSize, containerNamePrefix);
+                memorySwapLimit, cpuLimit, poolSize, containerNamePrefix, meterRegistry);
         dockerSandBoxPool.initDockerPool();
         return dockerSandBoxPool;
     }

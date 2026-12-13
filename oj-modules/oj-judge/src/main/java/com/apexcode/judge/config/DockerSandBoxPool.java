@@ -10,6 +10,7 @@ import com.github.dockerjava.api.model.Capability;
 import com.github.dockerjava.api.model.HostConfig;
 import com.github.dockerjava.api.model.Volume;
 import lombok.extern.slf4j.Slf4j;
+import io.micrometer.core.instrument.MeterRegistry;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -32,10 +33,11 @@ public class DockerSandBoxPool {
     private final long cpuLimit;
     private final String containerNamePrefix;
     private final Semaphore slots;
+    private final MeterRegistry metrics;
 
     public DockerSandBoxPool(DockerClient dockerClient, String sandboxImage, String volumeDir,
                              long memoryLimit, long memorySwapLimit, long cpuLimit,
-                             int poolSize, String containerNamePrefix) {
+                             int poolSize, String containerNamePrefix, MeterRegistry metrics) {
         if (poolSize < 1 || cpuLimit < 1 || memoryLimit < 1) {
             throw new IllegalArgumentException("沙箱并发数、CPU 和内存上限必须为正数");
         }
@@ -46,6 +48,8 @@ public class DockerSandBoxPool {
         this.memorySwapLimit = memorySwapLimit;
         this.cpuLimit = cpuLimit;
         this.slots = new Semaphore(poolSize, true);
+        this.metrics = metrics;
+        metrics.gauge("apex.sandbox.slots.available", slots, Semaphore::availablePermits);
         this.containerNamePrefix = containerNamePrefix;
     }
 
@@ -73,6 +77,7 @@ public class DockerSandBoxPool {
     }
 
     public <T> T withContainer(String code, Function<String, T> execute) {
+        long waitStarted = System.nanoTime();
         try {
             if (!slots.tryAcquire(30, TimeUnit.SECONDS)) {
                 throw new IllegalStateException("判题沙箱繁忙，请稍后重试");
@@ -81,6 +86,7 @@ public class DockerSandBoxPool {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("等待判题名额被中断", e);
         }
+        metrics.timer("apex.sandbox.acquire.wait").record(System.nanoTime() - waitStarted, TimeUnit.NANOSECONDS);
         try {
             Path root = Files.createDirectories(Path.of(JudgeConstants.CODE_DIR_POOL).toAbsolutePath());
             Path dir = Files.createTempDirectory(root, "submit-");
