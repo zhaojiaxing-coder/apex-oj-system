@@ -4,6 +4,7 @@ import com.apexcode.common.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableField;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
@@ -41,4 +42,7 @@ public class UserSubmit extends BaseEntity {
 	private String exeMessage;
 
 	private String caseJudgeRes;
+
+    @TableField(exist = false)
+    private String submissionStatus;
 }

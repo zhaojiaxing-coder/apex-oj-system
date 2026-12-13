@@ -20,4 +20,11 @@
             update_time = IF(#{submitId} > submit_id, NOW(3), update_time),
             submit_id = GREATEST(submit_id, #{submitId})
     </insert>
+
+    <update id="updateSubmission">
+        UPDATE tb_user_submission
+        SET status = #{submissionStatus}, pass = #{pass}, score = #{score},
+            exe_message = #{exeMessage}, case_judge_res = #{caseJudgeRes}, judge_finish_time = NOW(3)
+        WHERE submit_id = #{submitId} AND status = 'JUDGING'
+    </update>
 </mapper>

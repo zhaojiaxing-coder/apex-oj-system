@@ -46,6 +46,8 @@ public class JudgeServiceImpl implements IJudgeService {
             userQuestionResultVO.setExeMessage(e.getMessage());
             return userQuestionResultVO;
         }
+        userQuestionResultVO.setSubmitId(judgeSubmitDTO.getSubmitId());
+        userQuestionResultVO.setSubmissionStatus("JUDGING");
         // 兼容升级前队列中的消息。新请求在入口已分配 ID。
         if (judgeSubmitDTO.getSubmitId() == null) {
             judgeSubmitDTO.setSubmitId(IdWorker.getId());
@@ -57,6 +59,8 @@ public class JudgeServiceImpl implements IJudgeService {
                 //比对直接结果  时间限制  空间限制的比对
                 userQuestionResultVO = doJudge(judgeSubmitDTO, sandBoxExecuteResult, userQuestionResultVO);
             } else {
+                userQuestionResultVO.setSubmissionStatus(statusFor(sandBoxExecuteResult == null
+                        ? CodeRunStatus.UNKNOWN_FAILED : sandBoxExecuteResult.getRunStatus()));
                 userQuestionResultVO.setPass(Constants.FALSE);
                 if (sandBoxExecuteResult != null && sandBoxExecuteResult.getExeMessage() != null) {
                     userQuestionResultVO.setExeMessage(sandBoxExecuteResult.getExeMessage());
@@ -71,6 +75,7 @@ public class JudgeServiceImpl implements IJudgeService {
             log.error("判题执行异常, userId: {}, questionId: {}",
                     judgeSubmitDTO.getUserId(), judgeSubmitDTO.getQuestionId(), e);
             userQuestionResultVO.setPass(Constants.FALSE);
+            userQuestionResultVO.setSubmissionStatus("SYSTEM_ERROR");
             userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
             userQuestionResultVO.setExeMessage(CodeRunStatus.UNKNOWN_FAILED.getMsg());
             userQuestionResultVO.setUserExeResultList(new ArrayList<>());
@@ -84,12 +89,25 @@ public class JudgeServiceImpl implements IJudgeService {
         return userQuestionResultVO;
     }
 
+    private String statusFor(CodeRunStatus status) {
+        if (status == null) return "SYSTEM_ERROR";
+        return switch (status) {
+            case COMPILE_FAILED -> "COMPILE_ERROR";
+            case OUT_OF_TIME -> "TIME_LIMIT_EXCEEDED";
+            case OUT_OF_MEMORY -> "MEMORY_LIMIT_EXCEEDED";
+            case NOT_ALL_PASSED -> "WRONG_ANSWER";
+            case SUCCEED -> "ACCEPTED";
+            default -> "SYSTEM_ERROR";
+        };
+    }
+
     private UserQuestionResultVO doJudge(JudgeSubmitDTO judgeSubmitDTO,
                                          SandBoxExecuteResult sandBoxExecuteResult,
                                          UserQuestionResultVO userQuestionResultVO) {
         List<String> exeOutputList = sandBoxExecuteResult.getOutputList();
         List<String> outputList = judgeSubmitDTO.getOutputList();
         if (outputList.size() != exeOutputList.size()) {
+            userQuestionResultVO.setSubmissionStatus("WRONG_ANSWER");
             userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
             userQuestionResultVO.setPass(Constants.FALSE);
             userQuestionResultVO.setExeMessage(CodeRunStatus.NOT_ALL_PASSED.getMsg());
@@ -106,6 +124,7 @@ public class JudgeServiceImpl implements IJudgeService {
                                                               List<UserExeResult> userExeResultList, boolean passed) {
         userQuestionResultVO.setUserExeResultList(userExeResultList);
         if (!passed) {
+            userQuestionResultVO.setSubmissionStatus("WRONG_ANSWER");
             userQuestionResultVO.setPass(Constants.FALSE);
             userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
             userQuestionResultVO.setExeMessage(CodeRunStatus.NOT_ALL_PASSED.getMsg());
@@ -114,18 +133,21 @@ public class JudgeServiceImpl implements IJudgeService {
         // spaceLimit 的单位是 KB，Docker stats 返回的是字节，比较前统一换算
         long spaceLimitBytes = judgeSubmitDTO.getSpaceLimit() * JudgeConstants.BYTES_PER_KB;
         if (sandBoxExecuteResult.getUseMemory() > spaceLimitBytes) {
+            userQuestionResultVO.setSubmissionStatus("MEMORY_LIMIT_EXCEEDED");
             userQuestionResultVO.setPass(Constants.FALSE);
             userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
             userQuestionResultVO.setExeMessage(CodeRunStatus.OUT_OF_MEMORY.getMsg());
             return userQuestionResultVO;
         }
         if (sandBoxExecuteResult.getUseTime() > judgeSubmitDTO.getTimeLimit()) {
+            userQuestionResultVO.setSubmissionStatus("TIME_LIMIT_EXCEEDED");
             userQuestionResultVO.setPass(Constants.FALSE);
             userQuestionResultVO.setScore(JudgeConstants.ERROR_SCORE);
             userQuestionResultVO.setExeMessage(CodeRunStatus.OUT_OF_TIME.getMsg());
             return userQuestionResultVO;
         }
         userQuestionResultVO.setPass(Constants.TRUE);
+        userQuestionResultVO.setSubmissionStatus("ACCEPTED");
         userQuestionResultVO.setExeMessage(CodeRunStatus.SUCCEED.getMsg());
         int score = judgeSubmitDTO.getDifficulty() * JudgeConstants.DEFAULT_SCORE;
         userQuestionResultVO.setScore(score);
@@ -165,6 +187,9 @@ public class JudgeServiceImpl implements IJudgeService {
         userSubmit.setCaseJudgeRes(JSON.toJSONString(userQuestionResultVO.getUserExeResultList()));
         userSubmit.setCreateBy(judgeSubmitDTO.getUserId());
         userSubmit.setSubmitId(judgeSubmitDTO.getSubmitId());
+        userSubmit.setSubmissionStatus(userQuestionResultVO.getSubmissionStatus());
+        userSubmit.setPass(userQuestionResultVO.getPass());
         userSubmitMapper.saveLatest(userSubmit);
+        userSubmitMapper.updateSubmission(userSubmit);
     }
 }

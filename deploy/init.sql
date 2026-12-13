@@ -140,6 +140,27 @@ CREATE TABLE tb_user_submit (
     UNIQUE KEY idx_user_question (user_id, question_id, exam_scope, is_practice)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '代码提交';
 
+-- 每次提交的不可变历史；tb_user_submit 继续作为每题最新结果投影。
+CREATE TABLE tb_user_submission (
+    submit_id bigint unsigned NOT NULL COMMENT '提交id',
+    user_id bigint unsigned NOT NULL COMMENT '用户id',
+    question_id bigint unsigned NOT NULL COMMENT '题目id',
+    exam_id bigint unsigned NULL COMMENT '竞赛id，练习提交为NULL',
+    program_type tinyint NOT NULL COMMENT '语言类型',
+    user_code mediumtext NOT NULL COMMENT '提交代码',
+    status varchar(32) NOT NULL COMMENT 'JUDGING/ACCEPTED/WRONG_ANSWER/COMPILE_ERROR/TIME_LIMIT_EXCEEDED/MEMORY_LIMIT_EXCEEDED/SYSTEM_ERROR',
+    pass tinyint NULL COMMENT '0未通过 1通过，判题完成前为NULL',
+    score int NOT NULL DEFAULT 0 COMMENT '本次得分',
+    exe_message varchar(500) NULL COMMENT '判题摘要',
+    case_judge_res longtext NULL COMMENT '逐用例判题结果JSON',
+    create_time datetime(3) NOT NULL COMMENT '提交时间',
+    judge_finish_time datetime(3) NULL COMMENT '判题完成时间',
+    PRIMARY KEY (submit_id),
+    KEY idx_submission_user_time (user_id, create_time, submit_id),
+    KEY idx_submission_user_question (user_id, question_id, exam_id, create_time),
+    KEY idx_submission_exam_user (exam_id, user_id, question_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '用户提交历史';
+
 
 -- 消息内容表：同一条消息体可投递给多个接收人
 CREATE TABLE tb_message_text (

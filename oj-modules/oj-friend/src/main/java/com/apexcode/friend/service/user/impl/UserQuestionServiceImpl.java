@@ -20,6 +20,10 @@ import com.apexcode.friend.domain.question.Question;
 import com.apexcode.friend.domain.question.QuestionCase;
 import com.apexcode.friend.domain.user.UserSubmit;
 import com.apexcode.friend.domain.user.dto.UserSubmitDTO;
+import com.apexcode.friend.domain.user.dto.SubmissionHistoryQueryDTO;
+import com.apexcode.friend.domain.user.vo.SubmissionHistoryVO;
+import com.apexcode.friend.domain.user.vo.SubmissionDetailVO;
+import com.github.pagehelper.PageHelper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.apexcode.friend.mapper.question.QuestionMapper;
 import com.apexcode.friend.mapper.user.UserSubmitMapper;
@@ -29,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 /**
  * @ClassName UserQuestionServiceImpl
@@ -62,20 +67,38 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
             // 按照java逻辑处理
             JudgeSubmitDTO judgeSubmitDTO = buildJudgeSubmitDTO(submitDTO);
             submitGuard.check(judgeSubmitDTO);
-            return remoteJudgeService.doJudgeJavaCode(judgeSubmitDTO);
+            userSubmitMapper.insertSubmission(judgeSubmitDTO);
+            try {
+                R<UserQuestionResultVO> result = remoteJudgeService.doJudgeJavaCode(judgeSubmitDTO);
+                if (result == null || result.getData() == null) {
+                    userSubmitMapper.failSubmission(judgeSubmitDTO.getSubmitId(), "同步判题服务未返回结果");
+                } else {
+                    result.getData().setSubmitId(judgeSubmitDTO.getSubmitId());
+                }
+                return result;
+            } catch (RuntimeException e) {
+                userSubmitMapper.failSubmission(judgeSubmitDTO.getSubmitId(), "同步判题服务调用失败");
+                throw e;
+            }
         }
         throw new ServiceException(ResultCode.FAILED_NOT_SUPPORT_PROGRAM);
     }
 
     @Override
-    public boolean rabbitSubmit(UserSubmitDTO submitDTO) {
+    public Long rabbitSubmit(UserSubmitDTO submitDTO) {
         Integer programType = submitDTO.getProgramType();
         if (ProgramType.JAVA.getValue().equals(programType)) {
             //按照java逻辑处理
             JudgeSubmitDTO judgeSubmitDTO = buildJudgeSubmitDTO(submitDTO);
             submitGuard.check(judgeSubmitDTO);
-            judgeProducer.produceMsg(judgeSubmitDTO);
-            return true;
+            userSubmitMapper.insertSubmission(judgeSubmitDTO);
+            try {
+                judgeProducer.produceMsg(judgeSubmitDTO);
+                return judgeSubmitDTO.getSubmitId();
+            } catch (RuntimeException e) {
+                userSubmitMapper.failSubmission(judgeSubmitDTO.getSubmitId(), "异步判题任务投递失败");
+                throw e;
+            }
         }
         throw new ServiceException(ResultCode.FAILED_NOT_SUPPORT_PROGRAM);
     }
@@ -100,6 +123,32 @@ public class UserQuestionServiceImpl implements IUserQuestionService {
             }
         }
         return resultVO;
+    }
+
+    @Override
+    public List<SubmissionHistoryVO> submissionHistory(SubmissionHistoryQueryDTO query) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null) throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        if (query == null) query = new SubmissionHistoryQueryDTO();
+        LocalDateTime fromTime = query.getFromTime();
+        LocalDateTime toTime = query.getToTime();
+        if (fromTime != null && toTime != null && fromTime.isAfter(toTime)) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
+        query.setStatus(query.safeStatus());
+        PageHelper.startPage(query.safePageNum(), query.safePageSize());
+        return userSubmitMapper.selectSubmissionHistory(userId, query);
+    }
+
+    @Override
+    public SubmissionDetailVO submissionDetail(Long submitId) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null || submitId == null || submitId < 1) {
+            throw new ServiceException(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
+        SubmissionDetailVO submission = userSubmitMapper.selectSubmissionDetail(userId, submitId);
+        if (submission == null) throw new ServiceException(ResultCode.FAILED_NOT_EXISTS);
+        return submission;
     }
 
     private JudgeSubmitDTO buildJudgeSubmitDTO(UserSubmitDTO submitDTO) {

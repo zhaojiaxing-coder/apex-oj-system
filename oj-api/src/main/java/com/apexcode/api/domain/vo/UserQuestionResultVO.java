@@ -12,6 +12,8 @@ import java.util.List;
 @Getter
 @Setter
 public class UserQuestionResultVO {
+    private Long submitId;
+    private String submissionStatus;
     //是够通过标识
     private Integer pass; // 0  未通过  1 通过
 

@@ -70,6 +70,7 @@ Apex OJ 是一个面向算法竞赛与教学场景的微服务在线判题系统
 - **隔离评测**：每次提交独立 Docker 容器，禁用网络、只读根文件系统、丢弃 Linux capabilities、禁止新增权限、以非 root 用户运行，限制进程数与内存 / CPU / 单用例运行时长。
 - **判题护栏**：服务端校验代码、用例与资源上限，限制输出体积；容器在提交结束后无论成败都会销毁。
 - **提交防刷**：按用户 / 题目 / 竞赛做提交冷却、重复代码拦截与每日限额，计数存 Redis，阈值通过 `submit.limit.*` 配置。
+- **提交历史**：每次新提交永久留存代码、判题状态和逐用例结果；旧的 `tb_user_submit` 继续保存每题最新结果，保证现有题目状态和竞赛榜单口径不变。
 - **异步判题**：RabbitMQ 解耦提交与执行，判题服务可独立扩容；同时保留 OpenFeign 同步链路，便于即时回显。
 - **可撤销会话**：JWT 负责“你是谁”，Redis 负责“你还在不在”；登出、封禁等会话失效立即生效。
 - **中文检索**：Elasticsearch + IK 分词，支持关键词、难度与组合过滤。
@@ -258,6 +259,8 @@ mysql -uroot -p --default-character-set=utf8mb4 < deploy/init.sql
 
 #    已有库升级：先备份并核对 deploy/upgrade-submit.sql 中的重复记录查询，再执行
 #    mysql -uroot -p apex_oj < deploy/upgrade-submit.sql
+#    提交历史：执行 deploy/upgrade-submission-history.sql；仅能回填旧表当前保留的最新一次提交
+#    mysql -uroot -p apex_oj < deploy/upgrade-submission-history.sql
 
 # 2. 启动中间件：MySQL / Redis / RabbitMQ / Elasticsearch / Nacos
 #    判题服务还需要本机 Docker socket，或绑定在回环地址的 Docker Remote API
