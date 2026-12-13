@@ -19,9 +19,11 @@
 
 - `POST /user/message/read?messageId={id}` 标记当前用户收到的指定消息。
 - `POST /user/message/read-all` 将当前用户所有未读消息标记为已读。
+- `POST /user/message/delete?messageId={id}` 从当前用户收件箱软删除一条消息。
+- `POST /user/message/delete-all` 软删除当前用户收件箱中的全部消息。
 
-单条更新使用接收用户 ID 和消息 ID 共同限制，重复标记不会覆盖首次阅读时间。消息正文和已读状态以 MySQL 为准，列表查询不依赖 Redis。
+单条更新使用接收用户 ID 和消息 ID 共同限制，重复标记不会覆盖首次阅读时间。删除只对当前用户隐藏投递记录，不物理删除消息正文；未读数与已读操作忽略已删除消息。消息正文和状态以 MySQL 为准，列表查询不依赖 Redis。
 
 ## 数据库升级
 
-新建数据库使用 `deploy/init.sql`。已有数据库需先备份，再执行一次 `deploy/upgrade-message-read.sql`，以增加 `read_time` 和未读查询索引。
+新建数据库使用 `deploy/init.sql`。已有数据库需先备份，再分别执行一次 `deploy/upgrade-message-read.sql` 与 `deploy/upgrade-message-delete.sql`，以增加已读/删除时间字段和查询索引。

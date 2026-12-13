@@ -54,4 +54,19 @@ public class UserMessageController extends BaseController {
         mapper.markAllRead(userId);
         return R.ok();
     }
+
+    @PostMapping("/delete")
+    public R<Void> delete(@RequestParam Long messageId) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        return userId != null && messageId != null && mapper.deleteForUser(userId, messageId) > 0
+                ? R.ok() : R.fail();
+    }
+
+    @PostMapping("/delete-all")
+    public R<Void> deleteAll() {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null) return R.fail();
+        mapper.deleteAllForUser(userId);
+        return R.ok();
+    }
 }

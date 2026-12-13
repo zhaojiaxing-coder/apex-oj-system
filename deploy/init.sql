@@ -161,11 +161,13 @@ CREATE TABLE tb_message (
     send_id bigint unsigned NOT NULL COMMENT '消息发送人id',
     rec_id bigint unsigned NOT NULL COMMENT '消息接收人id',
     read_time datetime(3) NULL COMMENT '阅读时间',
+    deleted_time datetime(3) NULL COMMENT '用户删除时间',
     create_by bigint unsigned NOT NULL COMMENT '创建人',
     create_time datetime NOT NULL COMMENT '创建时间',
     update_by bigint unsigned COMMENT '更新人',
     update_time datetime COMMENT '更新时间',
     PRIMARY KEY (message_id),
     KEY idx_rec_id (rec_id),
-    KEY idx_rec_unread (rec_id, read_time)
+    KEY idx_rec_unread (rec_id, read_time),
+    KEY idx_rec_visible (rec_id, deleted_time, create_time)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '消息投递';
