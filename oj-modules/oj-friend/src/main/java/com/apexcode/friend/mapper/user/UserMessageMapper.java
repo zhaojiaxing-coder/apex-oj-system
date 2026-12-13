@@ -37,4 +37,19 @@ public interface UserMessageMapper {
 
     @Update("UPDATE tb_message SET deleted_time=NULL WHERE rec_id=#{userId} AND message_id=#{messageId} AND deleted_time IS NOT NULL")
     int restoreForUser(@Param("userId") Long userId, @Param("messageId") Long messageId);
+
+    @org.apache.ibatis.annotations.Update("<script>UPDATE tb_message SET read_time=NOW(3) " +
+            "WHERE rec_id=#{userId} AND read_time IS NULL AND deleted_time IS NULL AND message_id IN " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach></script>")
+    int markBatchRead(@Param("userId") Long userId, @Param("ids") List<Long> ids);
+
+    @org.apache.ibatis.annotations.Update("<script>UPDATE tb_message SET deleted_time=NOW(3) " +
+            "WHERE rec_id=#{userId} AND deleted_time IS NULL AND message_id IN " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach></script>")
+    int deleteBatchForUser(@Param("userId") Long userId, @Param("ids") List<Long> ids);
+
+    @org.apache.ibatis.annotations.Update("<script>UPDATE tb_message SET deleted_time=NULL " +
+            "WHERE rec_id=#{userId} AND deleted_time IS NOT NULL AND message_id IN " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach></script>")
+    int restoreBatchForUser(@Param("userId") Long userId, @Param("ids") List<Long> ids);
 }

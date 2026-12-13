@@ -25,8 +25,11 @@
 - `POST /user/message/delete?messageId={id}` 从当前用户收件箱软删除一条消息。
 - `POST /user/message/delete-all` 软删除当前用户收件箱中的全部消息。
 - `POST /user/message/restore?messageId={id}` 从个人回收站恢复消息。
+- `POST /user/message/batch/read`、`/batch/delete`、`/batch/restore` 分别批量已读、软删除和恢复。JSON 请求体格式为 `{"messageIds":[123,456]}`，每次须提供 1 到 100 个不同的正整数 ID。
 
 单条更新使用接收用户 ID 和消息 ID 共同限制，重复标记不会覆盖首次阅读时间。删除只对当前用户隐藏投递记录，不物理删除消息正文；未读数与已读操作忽略已删除消息。恢复操作只恢复该用户自己的投递记录。消息正文和状态以 MySQL 为准，列表查询不依赖 Redis。
+
+批量操作同样以当前接收用户作为 SQL 条件，不属于该用户的 ID 不会被修改。响应数据为实际受影响的记录数，已处于目标状态的消息不重复计数。
 
 ## 数据库升级
 

@@ -6,6 +6,7 @@ import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.friend.domain.user.vo.UserMessageVO;
 import com.apexcode.friend.domain.user.dto.UserMessageQueryDTO;
+import com.apexcode.friend.domain.user.dto.MessageBatchActionDTO;
 import com.apexcode.friend.mapper.user.UserMessageMapper;
 import com.github.pagehelper.PageHelper;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -77,5 +78,26 @@ public class UserMessageController extends BaseController {
     public R<Void> restore(@RequestParam Long messageId) {
         Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
         return userId != null && mapper.restoreForUser(userId, messageId) > 0 ? R.ok() : R.fail();
+    }
+
+    @PostMapping("/batch/read")
+    public R<Integer> markBatchRead(@org.springframework.web.bind.annotation.RequestBody MessageBatchActionDTO action) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null || action == null || !action.isValid()) return R.fail();
+        return R.ok(mapper.markBatchRead(userId, action.getMessageIds()));
+    }
+
+    @PostMapping("/batch/delete")
+    public R<Integer> deleteBatch(@org.springframework.web.bind.annotation.RequestBody MessageBatchActionDTO action) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null || action == null || !action.isValid()) return R.fail();
+        return R.ok(mapper.deleteBatchForUser(userId, action.getMessageIds()));
+    }
+
+    @PostMapping("/batch/restore")
+    public R<Integer> restoreBatch(@org.springframework.web.bind.annotation.RequestBody MessageBatchActionDTO action) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null || action == null || !action.isValid()) return R.fail();
+        return R.ok(mapper.restoreBatchForUser(userId, action.getMessageIds()));
     }
 }
