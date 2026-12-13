@@ -11,7 +11,7 @@ import java.util.List;
 public interface UserMessageMapper {
     @Select("<script>SELECT m.message_id AS messageId, t.message_title AS messageTitle, " +
             "t.message_content AS messageContent, m.create_time AS createTime, " +
-            "(m.read_time IS NOT NULL) AS read FROM tb_message m " +
+            "(m.read_time IS NOT NULL) AS `read` FROM tb_message m " +
             "JOIN tb_message_text t ON t.text_id=m.text_id WHERE m.rec_id=#{userId} " +
             "<choose><when test='query.deleted == true'> AND m.deleted_time IS NOT NULL </when><otherwise> AND m.deleted_time IS NULL </otherwise></choose> " +
             "<if test='query.read != null'> AND ((m.read_time IS NOT NULL) = #{query.read}) </if> " +
@@ -56,7 +56,7 @@ public interface UserMessageMapper {
 
     @Select("SELECT m.message_id AS messageId, t.message_title AS messageTitle, " +
             "t.message_content AS messageContent, m.create_time AS createTime, " +
-            "(m.read_time IS NOT NULL) AS read FROM tb_message m " +
+            "(m.read_time IS NOT NULL) AS `read` FROM tb_message m " +
             "JOIN tb_message_text t ON t.text_id=m.text_id " +
             "WHERE m.rec_id=#{userId} AND m.message_id=#{messageId} AND m.deleted_time IS NULL LIMIT 1")
     UserMessageVO selectDetail(@Param("userId") Long userId, @Param("messageId") Long messageId);
