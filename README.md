@@ -288,6 +288,22 @@ Apex OJ 聚焦组织型竞赛和教学评测，重点放在竞赛生命周期、
 
 判题服务接收的代码、输入和期望输出都按不可信数据处理。服务端会限制代码、用例数量、单用例大小、总输出和资源上限。Docker 容器启用无网络、只读根文件系统、capability drop、`no-new-privileges` 和进程数上限，并以非 root 用户运行；每次提交使用独立容器，提交结束后销毁，避免残留进程污染下一次判题。
 
+### 提交频率配置
+
+`oj-friend` 在同步判题和 RabbitMQ 异步判题分发前，共用 Redis 提交守卫。默认每个用户对同一道题（按练习或竞赛区分）至少间隔 5 秒，相同代码 60 秒内不能重复提交，每个用户每天最多提交 200 次。每日额度按用户累计，练习与竞赛共享。
+
+可在 Nacos 的 `oj-friend-local.yaml` 中调整阈值，省略配置项时使用上述默认值：
+
+```yaml
+submit:
+  limit:
+    cooldown-seconds: 5
+    duplicate-window-seconds: 60
+    daily-per-user: 200
+```
+
+冷却与重复提交标记通过 Redis 原子占位，每日计数按服务本地自然日过期。多时区部署时应统一 JVM 时区。限制依赖 Redis 可用，阈值拒绝发生在任务进入判题队列之前。
+
 完整的部署密钥、Docker Remote API、提交数据保留和生产环境检查说明见 [`docs/SECURITY.md`](docs/SECURITY.md)。
 
 ## 设计取舍
