@@ -72,6 +72,7 @@ Apex OJ 是一个面向算法竞赛与教学场景的微服务在线判题系统
 - **提交防刷**：按用户 / 题目 / 竞赛做提交冷却、重复代码拦截与每日限额，计数存 Redis，阈值通过 `submit.limit.*` 配置。
 - **提交历史**：每次新提交永久留存代码、判题状态和逐用例结果；旧的 `tb_user_submit` 继续保存每题最新结果，保证现有题目状态和竞赛榜单口径不变。
 - **[专题题单](docs/LEARNING_COLLECTIONS_PLAN.md)**：管理员手工编排和发布学习题单，用户加入后逐题记录未开始、进行中或已完成状态，并查看个人学习进度。
+- **[竞赛社区](docs/COMMUNITY_DESIGN.md)** 支持赛后复盘和按最新回复追踪订阅。报名选手可在比赛中私下提问，裁判可另写公开澄清，管理员可审核内容和处理举报。
 - **异步判题**：RabbitMQ 解耦提交与执行，判题服务可独立扩容；同时保留 OpenFeign 同步链路，便于即时回显。
 - **可撤销会话**：JWT 负责“你是谁”，Redis 负责“你还在不在”；登出、封禁等会话失效立即生效。
 - **中文检索**：Elasticsearch + IK 分词，支持关键词、难度与组合过滤。
@@ -244,13 +245,14 @@ apex-oj-system/
 │   └── oj-common-swagger/           OpenAPI 文档
 ├── oj-gateway/                      统一入口、鉴权过滤器
 ├── oj-modules/
-│   ├── oj-system/                   管理端：管理员 / 用户 / 题目 / 竞赛
-│   ├── oj-friend/                   用户端：登录 / 题库 / 提交 / 报名 / 文件
+│   ├── oj-system/                   管理端：管理员 / 用户 / 题目 / 竞赛 / 社区治理
+│   ├── oj-friend/                   用户端：登录 / 题库 / 提交 / 报名 / 社区 / 文件
 │   ├── oj-judge/                    沙箱池 / 编译执行 / 判题
 │   └── oj-job/                      XXL-JOB 任务
 └── deploy/
     ├── init.sql                     表结构初始化
     ├── upgrade-submit.sql           已有库的提交表升级脚本
+    ├── upgrade-community.sql        竞赛社区增量建表脚本
     └── dev/elasticSearch/           IK 分词插件
 ```
 
@@ -268,6 +270,7 @@ mysql -uroot -p --default-character-set=utf8mb4 < deploy/init.sql
 #    提交历史：执行 deploy/upgrade-submission-history.sql；仅能回填旧表当前保留的最新一次提交
 #    mysql -uroot -p apex_oj < deploy/upgrade-submission-history.sql
 #    专题题单：执行 deploy/upgrade-learning-collections.sql 创建题单与学习进度表
+#    竞赛社区执行 deploy/upgrade-community.sql 创建十张社区表
 
 # 2. 启动中间件：MySQL / Redis / RabbitMQ / Elasticsearch / Nacos
 #    判题服务还需要本机 Docker socket，或绑定在回环地址的 Docker Remote API
