@@ -38,6 +38,22 @@ public class UserMessageController extends BaseController {
         return getTableDataInfo(mapper.selectInbox(userId, query));
     }
 
+    @GetMapping("/detail")
+    public com.apexcode.common.core.domain.R<com.apexcode.friend.domain.user.vo.UserMessageVO> detail(
+            @RequestParam Long messageId) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null || messageId == null || messageId < 1) {
+            return com.apexcode.common.core.domain.R.fail();
+        }
+        var detail = mapper.selectDetail(userId, messageId);
+        if (detail == null) return com.apexcode.common.core.domain.R.fail();
+        if (!detail.isRead()) {
+            mapper.markDetailRead(userId, messageId);
+            detail.setRead(true);
+        }
+        return com.apexcode.common.core.domain.R.ok(detail);
+    }
+
     @GetMapping("/unread-count")
     public long unreadCount() {
         Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);

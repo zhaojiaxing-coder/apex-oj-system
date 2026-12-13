@@ -18,6 +18,10 @@
 
 `GET /user/message/unread-count` 返回当前登录用户的未读消息数。
 
+## 查看消息详情
+
+`GET /user/message/detail?messageId={id}` 仅能读取当前用户收到且尚未删除的消息。首次打开时会标记为已读并返回最新状态；消息不存在、属于其他用户或已在回收站时返回失败。
+
 ## 标记已读
 
 - `POST /user/message/read?messageId={id}` 标记当前用户收到的指定消息。

@@ -52,4 +52,15 @@ public interface UserMessageMapper {
             "WHERE rec_id=#{userId} AND deleted_time IS NOT NULL AND message_id IN " +
             "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach></script>")
     int restoreBatchForUser(@Param("userId") Long userId, @Param("ids") List<Long> ids);
+
+    @Select("SELECT m.message_id AS messageId, t.message_title AS messageTitle, " +
+            "t.message_content AS messageContent, m.create_time AS createTime, " +
+            "(m.read_time IS NOT NULL) AS read FROM tb_message m " +
+            "JOIN tb_message_text t ON t.text_id=m.text_id " +
+            "WHERE m.rec_id=#{userId} AND m.message_id=#{messageId} AND m.deleted_time IS NULL LIMIT 1")
+    UserMessageVO selectDetail(@Param("userId") Long userId, @Param("messageId") Long messageId);
+
+    @Update("UPDATE tb_message SET read_time=NOW(3) WHERE rec_id=#{userId} AND message_id=#{messageId} " +
+            "AND read_time IS NULL AND deleted_time IS NULL")
+    int markDetailRead(@Param("userId") Long userId, @Param("messageId") Long messageId);
 }
