@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import io.micrometer.core.instrument.MeterRegistry;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -58,6 +59,9 @@ public class ExamXxlJob {
     @Autowired
     private RedisService redisService;
 
+    @Autowired
+    private MeterRegistry meterRegistry;
+
     @XxlJob("examListOrganizeHandler")
     public void examListOrganizeHandler() {
         //  统计哪些竞赛应该存入未完赛的列表中  哪些竞赛应该存入历史竞赛列表中   统计出来了之后，再存入对应的缓存中
@@ -90,14 +94,20 @@ public class ExamXxlJob {
                 .ge(Exam::getEndTime, minusDateTime)
                 .le(Exam::getEndTime, now));
         for (Exam exam : examList) {
+            long startedAt = System.nanoTime();
             try {
                 Settlement result = transactions.execute(status -> settle(exam));
                 if (result != null) {
                     publishCache(exam.getExamId(), result);
                 }
+                meterRegistry.counter("apex.exam.settlements", "result", "success").increment();
             } catch (RuntimeException e) {
                 // 单场失败不阻塞后续竞赛；下一轮调度会重试，已提交的排名不会重复通知。
+                meterRegistry.counter("apex.exam.settlements", "result", "failed").increment();
                 log.error("竞赛结算失败 examId={}", exam.getExamId(), e);
+            } finally {
+                meterRegistry.timer("apex.exam.settlement.duration").record(System.nanoTime() - startedAt,
+                        java.util.concurrent.TimeUnit.NANOSECONDS);
             }
         }
     }

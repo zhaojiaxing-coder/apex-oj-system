@@ -17,6 +17,7 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import io.micrometer.core.instrument.MeterRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,9 @@ public class JudgeServiceImpl implements IJudgeService {
 
     @Autowired
     private UserSubmitMapper userSubmitMapper;
+
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     @Override
     public UserQuestionResultVO doJudgeJavaCode(JudgeSubmitDTO judgeSubmitDTO) {
@@ -149,6 +153,8 @@ public class JudgeServiceImpl implements IJudgeService {
     }
 
     private void saveUserSubmit(JudgeSubmitDTO judgeSubmitDTO, UserQuestionResultVO userQuestionResultVO) {
+        meterRegistry.counter("apex.judge.submissions", "result",
+                Integer.valueOf(Constants.TRUE).equals(userQuestionResultVO.getPass()) ? "passed" : "failed").increment();
         UserSubmit userSubmit = new UserSubmit();
         BeanUtil.copyProperties(userQuestionResultVO, userSubmit);
         userSubmit.setUserId(judgeSubmitDTO.getUserId());

@@ -4,6 +4,8 @@ import com.alibaba.fastjson2.JSON;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -15,6 +17,16 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 public class RedisService {
+
+    private static final DefaultRedisScript<Long> SUBMIT_GUARD_SCRIPT = new DefaultRedisScript<>(
+            "if redis.call('exists', KEYS[1]) == 1 then return -1 end " +
+            "if redis.call('exists', KEYS[2]) == 1 then return -2 end " +
+            "local used = tonumber(redis.call('get', KEYS[3]) or '0') " +
+            "if used >= tonumber(ARGV[3]) then return -3 end " +
+            "redis.call('set', KEYS[1], '1', 'EX', ARGV[1]) " +
+            "redis.call('set', KEYS[2], '1', 'EX', ARGV[2]) " +
+            "if used == 0 then redis.call('set', KEYS[3], '1', 'EX', ARGV[4]) " +
+            "else redis.call('incr', KEYS[3]) end return 1", Long.class);
 
     @Autowired
     public RedisTemplate redisTemplate;
@@ -155,6 +167,16 @@ public class RedisService {
         Long value = redisTemplate.opsForValue().increment(key);
         redisTemplate.expire(key, timeout, timeUnit);
         return value;
+    }
+
+    /** 原子执行提交冷却、代码去重与有限额度占用，返回 1 放行，负数表示拒绝原因。 */
+    public Long acquireSubmitPermit(String cooldownKey, String codeKey, String dailyKey,
+                                    long cooldownSeconds, long duplicateSeconds,
+                                    long dailyLimit, long dailyTtlSeconds) {
+        return (Long) redisTemplate.execute(SUBMIT_GUARD_SCRIPT, new StringRedisSerializer(),
+                new org.springframework.data.redis.serializer.GenericToStringSerializer<>(Long.class),
+                java.util.List.of(cooldownKey, codeKey, dailyKey), cooldownSeconds,
+                duplicateSeconds, dailyLimit, dailyTtlSeconds);
     }
 
     //*************** 操作list结构 ****************

@@ -38,19 +38,17 @@ public class SubmitGuard {
         String subject = submit.getUserId() + ":" + scope + ":" + submit.getQuestionId();
 
         String cooldownKey = CacheConstants.SUBMIT_COOLDOWN + subject;
-        if (!Boolean.TRUE.equals(redisService.setIfAbsent(cooldownKey, "1", cooldownSeconds, TimeUnit.SECONDS))) {
-            throw new ServiceException(ResultCode.FAILED_FREQUENT);
-        }
-
         String codeKey = CacheConstants.SUBMIT_CODE_HASH + subject + ":" + fingerprint(submit.getUserCode());
-        if (!Boolean.TRUE.equals(redisService.setIfAbsent(codeKey, "1", duplicateWindowSeconds, TimeUnit.SECONDS))) {
-            throw new ServiceException(ResultCode.FAILED_DUPLICATE_SUBMIT);
-        }
-
         String dailyKey = CacheConstants.SUBMIT_DAILY_COUNT + submit.getUserId() + ":" + LocalDate.now();
-        long used = redisService.incrementWithExpire(dailyKey, secondsToMidnight(), TimeUnit.SECONDS);
-        if (used > dailyLimit) {
-            throw new ServiceException(ResultCode.FAILED_TIME_LIMIT);
+        long result = redisService.acquireSubmitPermit(cooldownKey, codeKey, dailyKey,
+                Math.max(1, cooldownSeconds), Math.max(1, duplicateWindowSeconds),
+                Math.max(1, dailyLimit), secondsToMidnight());
+        switch ((int) result) {
+            case 1 -> { return; }
+            case -1 -> throw new ServiceException(ResultCode.FAILED_FREQUENT);
+            case -2 -> throw new ServiceException(ResultCode.FAILED_DUPLICATE_SUBMIT);
+            case -3 -> throw new ServiceException(ResultCode.FAILED_TIME_LIMIT);
+            default -> throw new IllegalStateException("提交限制服务返回未知结果");
         }
     }
 
