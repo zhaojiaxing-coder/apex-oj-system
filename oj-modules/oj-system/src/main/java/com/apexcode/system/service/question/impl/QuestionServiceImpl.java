@@ -19,6 +19,7 @@ import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
@@ -108,10 +109,14 @@ public class QuestionServiceImpl implements IQuestionService {
     }
 
     @Override
+    @Transactional
     public int delete(Long questionId) {
-        Question question = questionMapper.selectById(questionId);
-        if (question == null){
+        // 编排时按题目加共享锁，此处先等编排提交再检查引用。
+        if (questionId == null || questionMapper.lockForDelete(questionId) == null) {
             throw new ServiceException(ResultCode.FAILED_NOT_EXISTS);
+        }
+        if (questionMapper.usedInCollection(questionId)) {
+            throw new ServiceException(ResultCode.QUESTION_IN_COLLECTION);
         }
         return questionMapper.deleteById(questionId);
     }

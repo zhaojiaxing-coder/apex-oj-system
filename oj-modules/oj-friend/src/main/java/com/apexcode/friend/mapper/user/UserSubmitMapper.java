@@ -39,8 +39,8 @@ public interface UserSubmitMapper extends BaseMapper<UserSubmit> {
             "create_time AS createTime, judge_finish_time AS judgeFinishTime FROM tb_user_submission " +
             "WHERE user_id=#{userId} <if test='query.questionId != null'>AND question_id=#{query.questionId} </if> " +
             "<if test='query.examId != null'>AND exam_id=#{query.examId} </if> " +
-            "<if test='query.status != null and query.status != \'INVALID\''>AND status=#{query.status} </if> " +
-            "<if test='query.status == \'INVALID\''>AND 1=0 </if> " +
+            "<if test='query.status != null and query.status != &apos;INVALID&apos;'>AND status=#{query.status} </if> " +
+            "<if test='query.status == &apos;INVALID&apos;'>AND 1=0 </if> " +
             "<if test='query.fromTime != null'>AND create_time &gt;= #{query.fromTime} </if> " +
             "<if test='query.toTime != null'>AND create_time &lt;= #{query.toTime} </if> " +
             "ORDER BY create_time DESC, submit_id DESC</script>")

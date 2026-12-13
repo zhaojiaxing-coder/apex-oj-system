@@ -14,7 +14,7 @@ public interface UserMessageMapper {
             "JOIN tb_message_text t ON t.text_id=m.text_id WHERE m.rec_id=#{userId} " +
             "<choose><when test='query.deleted == true'> AND m.deleted_time IS NOT NULL </when><otherwise> AND m.deleted_time IS NULL </otherwise></choose> " +
             "<if test='query.read != null'> AND ((m.read_time IS NOT NULL) = #{query.read}) </if> " +
-            "<if test='query.keyword != null and query.keyword != \'\''> AND (t.message_title LIKE CONCAT('%',#{query.keyword},'%') OR t.message_content LIKE CONCAT('%',#{query.keyword},'%')) </if> " +
+            "<if test='query.keyword != null and query.keyword != &apos;&apos;'> AND (t.message_title LIKE CONCAT('%',#{query.keyword},'%') OR t.message_content LIKE CONCAT('%',#{query.keyword},'%')) </if> " +
             "<if test='query.from != null'> AND m.create_time &gt;= #{query.from} </if> " +
             "<if test='query.to != null'> AND m.create_time &lt; DATE_ADD(#{query.to}, INTERVAL 1 DAY) </if> " +
             "ORDER BY m.create_time DESC, m.message_id DESC</script>")

@@ -5,6 +5,11 @@ package com.apexcode.common.security.service;
 import cn.hutool.core.lang.UUID;
 
 import com.apexcode.common.core.constants.CacheConstants;
+import com.apexcode.common.core.constants.Constants;
+import com.apexcode.common.core.enums.ResultCode;
+import com.apexcode.common.core.enums.UserIdentity;
+import com.apexcode.common.core.utils.ThreadLocalUtil;
+import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.core.constants.JwtConstants;
 import com.apexcode.common.core.utils.JwtUtils;
 import com.apexcode.common.redis.service.RedisService;
@@ -99,6 +104,23 @@ public class TokenService {
             return null;
         }
         return redisService.getCacheObject(getTokenKey(userKey), LoginUser.class);
+    }
+
+    public Long requireUser(UserIdentity expected) {
+        Object id = ThreadLocalUtil.get(Constants.USER_ID, Object.class);
+        String key = ThreadLocalUtil.get(Constants.USER_KEY, String.class);
+        if (!(id instanceof Long userId) || userId <= 0 || key == null || key.isBlank()) {
+            throw new ServiceException(ResultCode.FAILED_UNAUTHORIZED);
+        }
+        LoginUser login = getLoginUserByKey(key);
+        if (login == null || !expected.getValue().equals(login.getIdentity())) {
+            throw new ServiceException(ResultCode.FAILED_UNAUTHORIZED);
+        }
+        return userId;
+    }
+
+    public LoginUser getLoginUserByKey(String userKey) {
+        return userKey == null ? null : redisService.getCacheObject(getTokenKey(userKey), LoginUser.class);
     }
 
 
