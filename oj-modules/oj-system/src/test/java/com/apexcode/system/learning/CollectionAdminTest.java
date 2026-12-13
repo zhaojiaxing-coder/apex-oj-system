@@ -6,9 +6,9 @@ import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.security.service.TokenService;
-import com.apexcode.system.domain.learning.LearningCollectionDTO;
-import com.apexcode.system.mapper.learning.CollectionAdminMapper;
-import com.apexcode.system.service.learning.CollectionAdminService;
+import com.apexcode.system.learning.mapper.CollectionAdminMapper;
+import com.apexcode.system.learning.model.SaveCollectionRequest;
+import com.apexcode.system.learning.service.CollectionAdminService;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,7 +32,7 @@ class CollectionAdminTest {
     @Test
     void rejectsDuplicateOrMissingQuestionsBeforeChangingCollection() {
         when(tokens.requireUser(UserIdentity.ADMIN)).thenReturn(1L);
-        var draft = new LearningCollectionDTO();
+        var draft = new SaveCollectionRequest();
         draft.setTitle("动态规划");
         draft.setQuestionIds(List.of(8L, 8L));
         assertThrows(ServiceException.class, () -> service.create(draft));

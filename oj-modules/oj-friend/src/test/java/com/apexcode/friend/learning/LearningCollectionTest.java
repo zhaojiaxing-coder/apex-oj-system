@@ -3,14 +3,14 @@ package com.apexcode.friend.learning;
 import com.apexcode.common.core.enums.UserIdentity;
 import com.apexcode.common.security.exception.ServiceException;
 import com.apexcode.common.security.service.TokenService;
-import com.apexcode.friend.domain.learning.CollectionView;
-import com.apexcode.friend.domain.learning.LearningProgressDTO;
+import com.apexcode.friend.learning.mapper.LearningCollectionMapper;
+import com.apexcode.friend.learning.model.CollectionView;
+import com.apexcode.friend.learning.model.UpdateProgressRequest;
+import com.apexcode.friend.learning.service.LearningCollectionService;
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import com.apexcode.friend.mapper.learning.LearningCollectionMapper;
-import com.apexcode.friend.service.learning.impl.LearningCollectionService;
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -23,7 +23,7 @@ class LearningCollectionTest {
     @Test
     void progressRequiresPublishedCollectionMembershipAndCurrentItem() {
         when(tokens.requireUser(UserIdentity.ORDINARY)).thenReturn(7L);
-        var change = new LearningProgressDTO();
+        var change = new UpdateProgressRequest();
         change.setCollectionId(4L);
         change.setQuestionId(6L);
         change.setStatus(2);

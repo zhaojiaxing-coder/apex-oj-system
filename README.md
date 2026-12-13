@@ -128,11 +128,15 @@ flowchart TB
 |---|---|---|
 | `oj-api` | 服务间契约：Feign 接口与跨服务 DTO | `RemoteJudgeService`、`JudgeSubmitDTO` |
 | `oj-gateway` | 统一入口、JWT 验签、Redis 会话校验、路径级角色隔离 | `AuthFilter` |
-| `oj-system` | 管理员端：管理员、用户、题目、竞赛 | `SysUserController`、`QuestionController`、`ExamController` |
-| `oj-friend` | 用户端：短信登录、题库检索、提交、竞赛报名、文件上传 | `UserQuestionServiceImpl`、`JudgeProducer` |
-| `oj-judge` | 沙箱容器、编译执行、判题、结果落库 | `DockerSandBoxPool`、`SandboxPoolServiceImpl`、`JudgeServiceImpl` |
-| `oj-job` | 竞赛列表刷新、赛后成绩与排名、站内消息 | `ExamXxlJob` |
+| `oj-system` | 管理员端：管理员、用户、题目、竞赛、题单 | `AdminAccountController`、`QuestionController`、`ExamController` |
+| `oj-friend` | 用户端：短信登录、题库检索、提交、竞赛报名、题单进度、收件箱、文件上传 | `SubmissionService`、`SubmissionQueryService`、`JudgeTaskPublisher` |
+| `oj-judge` | 沙箱容器、编译执行、判题、结果落库 | `DockerJavaSandbox`、`JudgingService`、`VerdictRules` |
+| `oj-job` | 竞赛列表刷新、赛后成绩与排名、站内消息 | `ExamScheduleHandler`、`ExamSettlementService` |
 | `oj-common` | 9 个公共组件：core / security / redis / mybatis / rabbitmq / elasticsearch / file / message / swagger | — |
+
+四个应用在现有 Maven 模块内按业务组织。以用户提交为例，从 `oj-friend` 的 `submission/web` 进入，写入与回查分别在 `submission/service` 的两个服务中处理，查询映射放在 `submission/mapper`，队列投递放在 `submission/dispatch`。题目搜索文档 `QuestionES` 保留原有全限定类名，避免改变存量索引的类型标识。
+
+排查判题结果时，先看 `oj-judge/evaluation` 的 `VerdictRules`，再看 `result/mapper` 的写入条件。排查竞赛排名时，先看 `oj-job` 的 `ExamScoreMapper` 如何排序，再看 `ExamSettlementService` 如何确定名次和通知对象。调度入口负责单场事务，事务返回后才写缓存。
 
 ## 判题链路
 
@@ -151,13 +155,14 @@ sequenceDiagram
   G->>G: 验签 + Redis 会话 + 角色校验
   G->>F: 转发
   F->>F: 从 MySQL 取题<br/>拼接 main 函数
+  F->>DB: 记录 JUDGING 和 submitId
   F->>MQ: 投递 JudgeSubmitDTO
-  F-->>C: 受理成功
+  F-->>C: 返回 submitId
   MQ->>J: 消费 oj-work-queue
   J->>D: 创建容器 → javac → 逐用例 java
   D-->>J: stdout + 峰值内存 + 耗时
-  J->>J: 逐行比对 + 时间 / 空间校验
-  J->>DB: 覆盖写最新提交结果
+  J->>J: 逐用例比对 → 内存检查 → 耗时检查
+  J->>DB: 按 submitId 更新最新结果及本次历史
   C->>G: GET /friend/user/question/exe/result
   G->>F: 转发
   F->>DB: 查询最近一次提交

@@ -6,7 +6,7 @@
 
 ## 现状与边界
 
-- `oj-friend` 的 `SubmitGuard` 已对同步与异步入口执行冷却、相同代码窗口拦截和每日用户额度。
+- `oj-friend` 的 `SubmissionRateLimiter` 已对同步与异步入口执行冷却、相同代码窗口拦截和每日用户额度。
 - 日额度使用 Redis `INCR` 后刷新 TTL，Redis 不可用时当前请求失败；额度超限的请求仍会增加计数。
 - `oj-job` 的赛后结算在 MySQL 事务内更新排名与通知，提交后再刷新 Redis 排名缓存。数据库事务无法覆盖 Redis，缓存发布失败需要后续重建。
 - 仓库尚无统一的服务健康与业务指标导出能力。Docker 判题与 RabbitMQ 消费分布在独立服务中。

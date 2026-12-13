@@ -1,10 +1,10 @@
 package com.apexcode.judge;
 
-import com.apexcode.common.core.enums.CodeRunStatus;
-import com.apexcode.judge.callback.DockerStartResultCallback;
-import com.apexcode.judge.config.DockerHostPolicy;
-import com.apexcode.judge.domain.CommandLineArguments;
 import com.apexcode.api.domain.dto.JudgeSubmissionPolicy;
+import com.apexcode.common.core.enums.CodeRunStatus;
+import com.apexcode.judge.sandbox.callback.DockerStartResultCallback;
+import com.apexcode.judge.sandbox.config.DockerHostPolicy;
+import com.apexcode.judge.sandbox.model.CommandLineArguments;
 import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.StreamType;
 import org.junit.jupiter.api.Test;

@@ -15,7 +15,7 @@
 
 ## D1 依赖边界：判题上下文由 DTO 全量携带，judge 不回头查库
 
-**决策**：提交入口 `oj-friend` 的 `buildJudgeSubmitDTO` 一次性备齐判题所需上下文——题目（ES 命中直接用，未命中查 MySQL 并回填 ES）、用例、限制、拼好 main 函数的完整代码。judge 只消费 DTO。
+提交入口 `SubmissionService.buildJudgeRequest` 直接从 MySQL 读取当前题目，避免搜索索引延迟影响判题。它把用例、资源限制和拼好 main 方法的代码装入 `JudgeSubmitDTO`。判题服务收到完整上下文后即可执行。
 
 **理由**：judge 的 pom 只依赖 oj-api、oj-common-rabbitmq、mysql-connector-j、docker-java——**全仓库唯一 @FeignClient 方向是 oj-friend→oj-judge**，判题服务可以不带业务模块独立部署。
 
@@ -25,33 +25,28 @@
 
 ---
 
-## D2 结果通道：judge 直接覆盖写库，currentTime 作提交代次水位线
+## D2 最新结果与提交历史分开写入
 
-**决策**：`saveUserSubmit` 用 judge 自己的 Mapper 按 (userId, questionId, examId) delete+insert，只留最新一次结果；前端回查用 `(create_time >= currentTime or update_time >= currentTime)` 过滤，未命中返回 IN_JUDGE。
+`SubmissionService` 在调用判题服务或投递队列前插入状态为 `JUDGING` 的历史记录。判题结束后，`JudgingService.persistResult` 依次调用 `JudgeResultMapper` 的两个写入方法。
 
-**理由**：判题服务写完结果即完成职责，**结果落库不经过业务服务**——业务挂了判题照常完成。currentTime 是提交代次的水位线：异步判题期间库里可能还是上一次提交的旧结果，按提交时刻过滤才能只认本次之后落库的数据。
+1. `saveLatest` 对 `tb_user_submit` 执行 upsert，仅更大的 `submit_id` 能替换已有结果，避免晚到的旧判题覆盖新提交。
+2. `updateSubmission` 按 `submit_id` 更新 `tb_user_submission`，只接受仍处于 `JUDGING` 的记录，保留已经写入的终态。
 
-**否决**：judge Feign 回调 oj-friend 保存结果——反向依赖，业务不可用会阻塞结果落库；保留全部提交历史按 submit_id 取最新——与当前「只留最新」模型冲突，「提交历史」已在 README 已知边界声明不做。
-
-**代价（不美化）**：覆盖写不是原子的——delete+insert 无 `@Transactional`（全仓库无此注解），极端时序下查询可能看到中间态；由 currentTime 水位线 + IN_JUDGE 兜住，而不是事务。
+客户端按题回查时可用 `currentTime` 限定结果时间，未命中时返回 `pass=3`。查看某次提交则使用历史详情接口。两次写入没有共享的本地事务，第二次失败时最新结果和历史可能暂时不一致。
 
 ---
 
-## D3 异常兜底：任何判题异常都转成确定性失败记录
+## D3 判题失败的处理边界
 
-**决策**：`doJudgeJavaCode` 用 try/catch 包住全过程，沙箱不可用、等待并发名额超时等异常被转成一条失败结果（pass=0、score=0、exeMessage 记原因）落库。
+`JudgingService` 在执行前校验请求。校验失败直接返回失败响应，跳过沙箱与结果写入。沙箱返回的执行状态交给 `VerdictRules`，执行或判定抛出异常时生成 `SYSTEM_ERROR`，再沿用正常写入流程。数据库异常仍会向调用方传播。
 
-**理由**：源码注释直说：不兜底则用户提交永远停在「判题中」，且 MQ 消费端会因异常**无限重投同一条消息**。一条失败记录同时解决用户可见状态与消费端重投两个问题。
-
-**否决**：异常上抛交给 MQ 重试——无限重投；吞异常不落库——提交永久无终态。
-
-**代价**：瞬时故障（容器暂时拿不到）被降级为「判题失败」，没有自动重试——用户需要手动重新提交。这是「必须有终态」换来的。
+同步调用没有返回结果、同步调用抛出异常或异步投递抛出异常时，`SubmissionService` 尝试把尚未结束的历史记录标记为失败。队列已经接收消息但消费未完成的情况仍依赖部署侧的消息恢复策略。
 
 ---
 
 ## D4 沙箱：提交级容器，信号量控制并发
 
-**决策**：`DockerSandBoxPool` 用 `Semaphore` 限制同时运行的容器数（默认并发 4）。每次判题在宿主机临时目录写入 `Solution.java`，创建独立容器并以只读方式挂载，编译、执行结束后销毁容器和临时目录。获取并发名额有 30 秒超时。
+**决策**：`SubmissionContainerManager` 用 `Semaphore` 限制同时运行的容器数（默认并发 4）。每次判题在宿主机临时目录写入 `Solution.java`，创建独立容器并以只读方式挂载，编译、执行结束后销毁容器和临时目录。获取并发名额有 30 秒超时。
 
 **理由**：提交级隔离让上一次判题的残留进程、临时文件和内存状态无法进入下一次判题；超时或崩溃的容器随提交一起销毁，不需要额外的隔离与补池逻辑。并发上限把容器创建开销和宿主机压力控制在可预期范围。
 

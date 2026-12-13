@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.apexcode.friend.mapper.user.UserExamMapper">
+<mapper namespace="com.apexcode.friend.exam.mapper.UserExamMapper">
 
-    <select id="selectUserExamList" resultType="com.apexcode.friend.domain.exam.vo.ExamVO">
+    <select id="selectUserExamList" resultType="com.apexcode.friend.exam.model.ExamVO">
         SELECT
             e.exam_id,
             e.title,
@@ -23,7 +23,7 @@
     </select>
 
 
-    <select id="selectExamRankList" resultType="com.apexcode.friend.domain.exam.vo.ExamRankVO">
+    <select id="selectExamRankList" resultType="com.apexcode.friend.exam.model.ExamRankVO">
         SELECT ue.user_id, u.nick_name, ue.score, ue.exam_rank
         FROM tb_user_exam ue
         JOIN tb_exam e ON e.exam_id = ue.exam_id

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.apexcode.judge.result.mapper.JudgeResultMapper">
+    <!-- 保留原 submit_id 参与每个比较，最后再更新主键。重复和晚到的旧结果均为空操作。 -->
+    <insert id="saveLatest">
+        INSERT INTO tb_user_submit
+            (submit_id, user_id, question_id, exam_id, program_type, user_code, pass,
+             exe_message, case_judge_res, score, create_by, create_time)
+        VALUES
+            (#{submitId}, #{userId}, #{questionId}, #{examId}, #{programType}, #{userCode}, #{pass},
+             #{exeMessage}, #{caseJudgeRes}, #{score}, #{createBy}, NOW(3))
+        ON DUPLICATE KEY UPDATE
+            program_type = IF(#{submitId} > submit_id, #{programType}, program_type),
+            user_code = IF(#{submitId} > submit_id, #{userCode}, user_code),
+            pass = IF(#{submitId} > submit_id, #{pass}, pass),
+            exe_message = IF(#{submitId} > submit_id, #{exeMessage}, exe_message),
+            case_judge_res = IF(#{submitId} > submit_id, #{caseJudgeRes}, case_judge_res),
+            score = IF(#{submitId} > submit_id, #{score}, score),
+            create_time = IF(#{submitId} > submit_id, NOW(3), create_time),
+            update_time = IF(#{submitId} > submit_id, NOW(3), update_time),
+            submit_id = GREATEST(submit_id, #{submitId})
+    </insert>
+
+    <update id="updateSubmission">
+        UPDATE tb_user_submission
+        SET status = #{submissionStatus}, pass = #{pass}, score = #{score},
+            exe_message = #{exeMessage}, case_judge_res = #{caseJudgeRes}, judge_finish_time = NOW(3)
+        WHERE submit_id = #{submitId} AND status = 'JUDGING'
+    </update>
+</mapper>

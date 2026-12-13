@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.apexcode.system.mapper.exam.ExamMapper">
+<mapper namespace="com.apexcode.system.exam.mapper.ExamMapper">
 
-    <select id="selectExamList" resultType="com.apexcode.system.domain.exam.vo.ExamVO">
+    <select id="selectExamList" resultType="com.apexcode.system.exam.model.ExamVO">
         SELECT
             te.exam_id,
             te.title,

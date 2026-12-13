@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.apexcode.system.mapper.user.UserMapper">
+<mapper namespace="com.apexcode.system.user.mapper.UserMapper">
 
-    <select id="selectUserList" resultType="com.apexcode.system.domain.user.vo.UserVO">
+    <select id="selectUserList" resultType="com.apexcode.system.user.model.UserVO">
         SELECT
             user_id,
             nick_name,

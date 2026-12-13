@@ -1,5 +1,6 @@
 package com.apexcode.api.domain.dto;
 
+import com.apexcode.common.core.enums.ProgramType;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,7 +17,7 @@ public class JudgeSubmitDTO {
 
     private Long examId;
 
-    //编程语言类型（0 java 1 C++）
+    // 数字编码对应 ProgramType。
     private Integer programType;
 
     private Long questionId;
@@ -40,10 +41,28 @@ public class JudgeSubmitDTO {
     private List<String> outputList;
 
     public void validate() {
-        if (userId == null || questionId == null || !Integer.valueOf(0).equals(programType)
-                || difficulty == null || difficulty < 1 || difficulty > 3) {
+        if (userId == null || questionId == null || !ProgramType.JAVA.getValue().equals(programType)
+                || !Difficulty.supports(difficulty)) {
             throw new IllegalArgumentException("判题上下文不完整或题目难度无效");
         }
         JudgeSubmissionPolicy.validate(userCode, inputList, outputList, timeLimit, spaceLimit);
+    }
+
+    /** 判题接受的难度值沿用 tb_question.difficulty 的编码。 */
+    private enum Difficulty {
+        EASY(1), MEDIUM(2), HARD(3);
+
+        private final Integer code;
+
+        Difficulty(int code) {
+            this.code = code;
+        }
+
+        static boolean supports(Integer code) {
+            for (Difficulty level : values()) {
+                if (level.code.equals(code)) return true;
+            }
+            return false;
+        }
     }
 }
