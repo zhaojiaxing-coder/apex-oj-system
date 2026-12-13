@@ -5,6 +5,7 @@ import com.apexcode.common.core.controller.BaseController;
 import com.apexcode.common.core.domain.TableDataInfo;
 import com.apexcode.common.core.utils.ThreadLocalUtil;
 import com.apexcode.friend.domain.user.vo.UserMessageVO;
+import com.apexcode.friend.domain.user.dto.UserMessageQueryDTO;
 import com.apexcode.friend.mapper.user.UserMessageMapper;
 import com.github.pagehelper.PageHelper;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,14 +25,16 @@ public class UserMessageController extends BaseController {
     }
 
     @GetMapping("/list")
-    public TableDataInfo list(Integer pageNum, Integer pageSize, Boolean read) {
+    public TableDataInfo list(UserMessageQueryDTO query) {
         Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
         if (userId == null) {
             return TableDataInfo.empty();
         }
-        PageHelper.startPage(pageNum == null || pageNum < 1 ? 1 : pageNum,
-                pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, 100));
-        return getTableDataInfo(mapper.selectInbox(userId, read));
+        if (query.getFrom() != null && query.getTo() != null && query.getFrom().isAfter(query.getTo())) {
+            return TableDataInfo.empty();
+        }
+        PageHelper.startPage(query.safePageNum(), query.safePageSize());
+        return getTableDataInfo(mapper.selectInbox(userId, query));
     }
 
     @GetMapping("/unread-count")
@@ -68,5 +71,11 @@ public class UserMessageController extends BaseController {
         if (userId == null) return R.fail();
         mapper.deleteAllForUser(userId);
         return R.ok();
+    }
+
+    @PostMapping("/restore")
+    public R<Void> restore(@RequestParam Long messageId) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        return userId != null && mapper.restoreForUser(userId, messageId) > 0 ? R.ok() : R.fail();
     }
 }

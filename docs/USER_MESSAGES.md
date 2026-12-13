@@ -4,11 +4,14 @@
 
 ## 查询消息
 
-`GET /user/message/list?pageNum=1&pageSize=10&read=false`
+`GET /user/message/list?pageNum=1&pageSize=10&read=false&keyword=排名&from=2026-12-01&to=2026-12-31`
 
 - `pageNum` 默认 1，最小为 1。
 - `pageSize` 默认 10，范围 1 到 100。
 - `read` 可省略表示全部，`false` 只返回未读，`true` 只返回已读。
+- `deleted` 默认 `false`，筛选个人回收站时设为 `true`。
+- `keyword` 在标题和正文中匹配，最多使用前 100 个字符。
+- `from`、`to` 使用 `yyyy-MM-dd`，按闭区间日期筛选。开始日期晚于结束日期时返回空列表。
 - 列表按创建时间倒序，再按消息 ID 倒序。每条记录返回 `messageId`、标题、正文、创建时间和 `read` 状态。
 
 ## 未读数量
@@ -21,8 +24,9 @@
 - `POST /user/message/read-all` 将当前用户所有未读消息标记为已读。
 - `POST /user/message/delete?messageId={id}` 从当前用户收件箱软删除一条消息。
 - `POST /user/message/delete-all` 软删除当前用户收件箱中的全部消息。
+- `POST /user/message/restore?messageId={id}` 从个人回收站恢复消息。
 
-单条更新使用接收用户 ID 和消息 ID 共同限制，重复标记不会覆盖首次阅读时间。删除只对当前用户隐藏投递记录，不物理删除消息正文；未读数与已读操作忽略已删除消息。消息正文和状态以 MySQL 为准，列表查询不依赖 Redis。
+单条更新使用接收用户 ID 和消息 ID 共同限制，重复标记不会覆盖首次阅读时间。删除只对当前用户隐藏投递记录，不物理删除消息正文；未读数与已读操作忽略已删除消息。恢复操作只恢复该用户自己的投递记录。消息正文和状态以 MySQL 为准，列表查询不依赖 Redis。
 
 ## 数据库升级
 
