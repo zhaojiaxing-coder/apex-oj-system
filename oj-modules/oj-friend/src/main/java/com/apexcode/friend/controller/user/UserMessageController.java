@@ -10,6 +10,9 @@ import com.github.pagehelper.PageHelper;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.apexcode.common.core.domain.R;
 
 @RestController
 @RequestMapping("/user/message")
@@ -29,5 +32,26 @@ public class UserMessageController extends BaseController {
         PageHelper.startPage(pageNum == null || pageNum < 1 ? 1 : pageNum,
                 pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, 100));
         return getTableDataInfo(mapper.selectInbox(userId));
+    }
+
+    @GetMapping("/unread-count")
+    public long unreadCount() {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        return userId == null ? 0 : mapper.countUnread(userId);
+    }
+
+    @PostMapping("/read")
+    public R<Void> markRead(@RequestParam Long messageId) {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        return userId != null && messageId != null && mapper.markRead(userId, messageId) > 0
+                ? R.ok() : R.fail();
+    }
+
+    @PostMapping("/read-all")
+    public R<Void> markAllRead() {
+        Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
+        if (userId == null) return R.fail();
+        mapper.markAllRead(userId);
+        return R.ok();
     }
 }

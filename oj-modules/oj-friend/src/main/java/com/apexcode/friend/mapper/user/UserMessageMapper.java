@@ -3,6 +3,7 @@ package com.apexcode.friend.mapper.user;
 import com.apexcode.friend.domain.user.vo.UserMessageVO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import java.util.List;
 
 public interface UserMessageMapper {
@@ -11,4 +12,13 @@ public interface UserMessageMapper {
             "FROM tb_message m JOIN tb_message_text t ON t.text_id=m.text_id " +
             "WHERE m.rec_id=#{userId} ORDER BY m.create_time DESC, m.message_id DESC")
     List<UserMessageVO> selectInbox(@Param("userId") Long userId);
+
+    @Select("SELECT COUNT(*) FROM tb_message WHERE rec_id=#{userId} AND read_time IS NULL")
+    long countUnread(@Param("userId") Long userId);
+
+    @Update("UPDATE tb_message SET read_time=NOW(3) WHERE rec_id=#{userId} AND message_id=#{messageId} AND read_time IS NULL")
+    int markRead(@Param("userId") Long userId, @Param("messageId") Long messageId);
+
+    @Update("UPDATE tb_message SET read_time=NOW(3) WHERE rec_id=#{userId} AND read_time IS NULL")
+    int markAllRead(@Param("userId") Long userId);
 }
