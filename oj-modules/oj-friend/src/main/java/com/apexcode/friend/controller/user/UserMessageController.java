@@ -24,14 +24,14 @@ public class UserMessageController extends BaseController {
     }
 
     @GetMapping("/list")
-    public TableDataInfo list(Integer pageNum, Integer pageSize) {
+    public TableDataInfo list(Integer pageNum, Integer pageSize, Boolean read) {
         Long userId = ThreadLocalUtil.get(Constants.USER_ID, Long.class);
         if (userId == null) {
             return TableDataInfo.empty();
         }
         PageHelper.startPage(pageNum == null || pageNum < 1 ? 1 : pageNum,
                 pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, 100));
-        return getTableDataInfo(mapper.selectInbox(userId));
+        return getTableDataInfo(mapper.selectInbox(userId, read));
     }
 
     @GetMapping("/unread-count")

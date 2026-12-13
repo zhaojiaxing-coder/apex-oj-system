@@ -14,4 +14,5 @@ public class UserMessageVO {
     private String messageTitle;
     private String messageContent;
     private LocalDateTime createTime;
+    private boolean read;
 }

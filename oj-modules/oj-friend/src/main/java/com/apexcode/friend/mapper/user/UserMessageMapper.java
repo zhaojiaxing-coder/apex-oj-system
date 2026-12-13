@@ -7,11 +7,13 @@ import org.apache.ibatis.annotations.Update;
 import java.util.List;
 
 public interface UserMessageMapper {
-    @Select("SELECT m.message_id AS messageId, t.message_title AS messageTitle, " +
-            "t.message_content AS messageContent, m.create_time AS createTime " +
-            "FROM tb_message m JOIN tb_message_text t ON t.text_id=m.text_id " +
-            "WHERE m.rec_id=#{userId} ORDER BY m.create_time DESC, m.message_id DESC")
-    List<UserMessageVO> selectInbox(@Param("userId") Long userId);
+    @Select("<script>SELECT m.message_id AS messageId, t.message_title AS messageTitle, " +
+            "t.message_content AS messageContent, m.create_time AS createTime, " +
+            "(m.read_time IS NOT NULL) AS read FROM tb_message m " +
+            "JOIN tb_message_text t ON t.text_id=m.text_id WHERE m.rec_id=#{userId} " +
+            "<if test='readStatus != null'> AND ((m.read_time IS NOT NULL) = #{readStatus}) </if> " +
+            "ORDER BY m.create_time DESC, m.message_id DESC</script>")
+    List<UserMessageVO> selectInbox(@Param("userId") Long userId, @Param("readStatus") Boolean readStatus);
 
     @Select("SELECT COUNT(*) FROM tb_message WHERE rec_id=#{userId} AND read_time IS NULL")
     long countUnread(@Param("userId") Long userId);
